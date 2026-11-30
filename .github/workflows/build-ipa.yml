@@ -1,0 +1,115 @@
+name: Build LinuxRunner IPA (Chinese)
+
+# Builds an unsigned (ad-hoc signed) arm64 IPA of this fork for sideloading with
+# 全能签 / TrollStore / AltStore-style signers. No Apple developer account needed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'iSH.xcodeproj/**'
+      - 'deps/**'
+      - 'scripts/**'
+      - 'meson.build'
+      - 'meson_options.txt'
+      - '.github/workflows/build-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          sw_vers
+          df -h /
+
+      - name: Install build tools
+        run: |
+          brew install meson ninja cmake lld || brew upgrade meson ninja cmake lld
+          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+          rustup target add aarch64-apple-ios
+          meson --version && ninja --version && cmake --version | head -1
+
+      - name: Build unsigned IPA
+        env:
+          BUNDLE_ID: dev.linuxrunner.app
+          DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+        run: |
+          chmod +x scripts/*.sh app/*.sh || true
+          python3 scripts/generate-gui-support-manifest.py --check
+          scripts/build-ipa.sh --unsigned
+
+      - name: Validate IPA
+        run: |
+          set -euo pipefail
+          ipa=build/releases/LinuxRunner.ipa
+          test -f "$ipa"
+          unzip -l "$ipa" | head -30
+          rm -rf /tmp/ipa-check && mkdir -p /tmp/ipa-check
+          unzip -q "$ipa" -d /tmp/ipa-check
+          test -f /tmp/ipa-check/Payload/LinuxRunner.app/LinuxRunner
+          test -f /tmp/ipa-check/Payload/LinuxRunner.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /tmp/ipa-check/Payload/LinuxRunner.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /tmp/ipa-check/Payload/LinuxRunner.app/Info.plist
+          lipo -archs /tmp/ipa-check/Payload/LinuxRunner.app/LinuxRunner
+          lipo -archs /tmp/ipa-check/Payload/LinuxRunner.app/LinuxRunner | grep -q arm64
+          test -d /tmp/ipa-check/Payload/LinuxRunner.app/RootfsPatch.bundle || true
+          codesign -dv /tmp/ipa-check/Payload/LinuxRunner.app 2>&1 || true
+          cp "$ipa" LinuxRunner-zh-unsigned.ipa
+          shasum -a 256 LinuxRunner-zh-unsigned.ipa | tee LinuxRunner-zh-unsigned.ipa.sha256
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinuxRunner-zh-unsigned
+          path: |
+            LinuxRunner-zh-unsigned.ipa
+            LinuxRunner-zh-unsigned.ipa.sha256
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build/releases/*.log
+            build/releases/*.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Publish rolling release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=zh-unsigned
+          title="LinuxRunner 中文版（未签名 IPA）"
+          notes="由 GitHub Actions 自动构建的未签名 arm64 IPA，可用全能签等工具自签安装。Bundle ID: dev.linuxrunner.app。构建来源 ${{ github.sha }}。"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" LinuxRunner-zh-unsigned.ipa LinuxRunner-zh-unsigned.ipa.sha256 --clobber
+            gh release edit "$tag" --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" LinuxRunner-zh-unsigned.ipa LinuxRunner-zh-unsigned.ipa.sha256 \
+              --title "$title" --notes "$notes" --prerelease
+          fi
