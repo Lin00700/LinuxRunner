@@ -60,7 +60,7 @@ struct SetupWizardView: View {
 
     private var title: String {
         switch step {
-        case .welcome: return "Welcome"; case .distribution: return "选择 Linux"; case .install: return "安装 Linux"
+        case .welcome: return "欢迎"; case .distribution: return "选择 Linux"; case .install: return "安装 Linux"
         case .relaunch: return "重新启动 LinuxRunner"; case .account: return "你的账户"; case .desktop: return "桌面"; case .done: return "就绪"
         }
     }

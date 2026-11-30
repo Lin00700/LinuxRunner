@@ -604,7 +604,7 @@ struct ManagerView: View {
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.orange.opacity(0.12)))
                 }
                 HStack(spacing: 14) {
-                    homeTile("Terminal", "terminal.fill", [.gray, .black], large: true, enabled: activeEnvironment != nil) { if let environment = activeEnvironment { openTerminal(environment) } }
+                    homeTile("终端", "terminal.fill", [.gray, .black], large: true, enabled: activeEnvironment != nil) { if let environment = activeEnvironment { openTerminal(environment) } }
                     NavigationLink(destination: AppStoreView(manager: manager, run: run)) { HomeTile(title: "应用商店", symbol: "bag.fill", colors: [.blue, .indigo], large: true) }
                         .buttonStyle(HomeTileStyle()).disabled(activeEnvironment == nil).accessibilityIdentifier("应用商店")
                 }
