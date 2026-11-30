@@ -44,7 +44,7 @@ struct SetupWizardView: View {
         NavigationView {
             Form { content }
                 .navigationTitle(title)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(step == .done ? "Close" : "Later") { dismiss() }.disabled(working != nil || debian.running || arch.running || fedora.running || kali.running || ubuntu.running || steamos.running || manager.busy) } }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(step == .done ? "关闭" : "Later") { dismiss() }.disabled(working != nil || debian.running || arch.running || fedora.running || kali.running || ubuntu.running || steamos.running || manager.busy) } }
         }
         .navigationViewStyle(.stack)
         .overlay(alignment: .bottom) { InstallProgressCard() }
@@ -60,42 +60,42 @@ struct SetupWizardView: View {
 
     private var title: String {
         switch step {
-        case .welcome: return "Welcome"; case .distribution: return "Choose Linux"; case .install: return "Install Linux"
-        case .relaunch: return "Restart LinuxRunner"; case .account: return "Your Account"; case .desktop: return "Desktop"; case .done: return "Ready"
+        case .welcome: return "Welcome"; case .distribution: return "选择 Linux"; case .install: return "安装 Linux"
+        case .relaunch: return "重新启动 LinuxRunner"; case .account: return "你的账户"; case .desktop: return "桌面"; case .done: return "就绪"
         }
     }
 
     @ViewBuilder private var content: some View {
         switch step {
         case .welcome:
-            Section { Text("LinuxRunner runs real ARM64 Linux programs on this iPhone with its own interpreter — no virtual machine.")
-                Text("Setup installs Linux, creates your account and prepares the graphical desktop. Everything can be changed later in Settings.").foregroundStyle(.secondary) }
-            if !manager.environments.isEmpty { Section { Text("Configure an existing environment or install another distribution. Your files and accounts are preserved.").font(.footnote) } }
-            Section { Button("Continue") { stepRaw = SetupStep.distribution.rawValue } }
+            Section { Text("LinuxRunner 用自己的解释器在这台 iPhone 上运行真正的 ARM64 Linux 程序——无需虚拟机。")
+                Text("安装过程会安装 Linux、创建你的账户并准备图形桌面。之后都可以在“设置”中更改。").foregroundStyle(.secondary) }
+            if !manager.environments.isEmpty { Section { Text("配置现有环境或安装另一个发行版。你的文件和账户都会保留。").font(.footnote) } }
+            Section { Button("继续") { stepRaw = SetupStep.distribution.rawValue } }
         case .distribution:
-            Section(footer: Text("Debian is recommended. Arch Linux ARM is a rolling release with pacman and experimental X11/Wayland desktops. Fedora offers experimental DNF userspace with a lightweight X11 desktop. Ubuntu Base uses APT; Pop!_OS and Zorin OS build on it, and Void Linux is an independent, very light rolling release. Kali Linux is the official Kali userspace with its Xfce desktop and optional standard tools; kernel-level features such as monitor-mode Wi-Fi, raw packet capture and kernel modules are not available on iOS. Alpine is small and mainly for the terminal. SteamOS ARM64 is experimental: it is installed from Valve's SteamFrame recovery image (not official SteamOS support; Steam games are not supported). Desktop compatibility varies.")) {
-                Picker("Distribution", selection: $distribution) { Text("Debian GNU/Linux 13 (ARM64) — recommended").tag("debian"); Text("Arch Linux ARM (ARM64)").tag("arch"); Text("Fedora Linux 44 (ARM64)").tag("fedora"); Text("Ubuntu \(UbuntuImage.version) (ARM64)").tag("ubuntu"); Text("Pop!_OS 24.04 (ARM64)").tag("pop"); Text("Zorin OS 18 (ARM64)").tag("zorin"); Text("Void Linux (ARM64)").tag("void"); Text("NixOS \(ImageDistribution.nixos.version) (ARM64) — experimental").tag("nixos"); Text("Manjaro ARM (ARM64) — experimental").tag("manjaro"); Text("openSUSE Tumbleweed (ARM64) — experimental").tag("opensuse"); Text("Gentoo (ARM64) — experimental").tag("gentoo"); Text("Kali Linux \(KaliImage.version) (ARM64)").tag("kali"); Text("Alpine Linux 3.24 (ARM64)").tag("alpine"); Text("SteamOS ARM64 — experimental").tag("steamos") }.pickerStyle(.inline).labelsHidden()
+            Section(footer: Text("推荐 Debian。Arch Linux ARM 是滚动发行版，使用 pacman，提供实验性的 X11/Wayland 桌面。Fedora 提供实验性的 DNF 用户空间和轻量 X11 桌面。Ubuntu Base 使用 APT；Pop!_OS 和 Zorin OS 基于它构建；Void Linux 是独立、非常轻量的滚动发行版。Kali Linux 是官方 Kali 用户空间，带 Xfce 桌面和可选标准工具；监控模式 Wi-Fi、原始数据包捕获和内核模块等内核级功能在 iOS 上不可用。Alpine 小巧，主要用于终端。SteamOS ARM64 为实验性：从 Valve 的 SteamFrame 恢复镜像安装（并非官方支持 SteamOS，不支持 Steam 游戏）。桌面兼容性各不相同。")) {
+                Picker("发行版", selection: $distribution) { Text("Debian GNU/Linux 13（ARM64）— 推荐").tag("debian"); Text("Arch Linux ARM（ARM64）").tag("arch"); Text("Fedora Linux 44（ARM64）").tag("fedora"); Text("Ubuntu \(UbuntuImage.version)（ARM64）").tag("ubuntu"); Text("Pop!_OS 24.04（ARM64）").tag("pop"); Text("Zorin OS 18（ARM64）").tag("zorin"); Text("Void Linux（ARM64）").tag("void"); Text("NixOS \(ImageDistribution.nixos.version)（ARM64）— 实验性").tag("nixos"); Text("Manjaro ARM（ARM64）— 实验性").tag("manjaro"); Text("openSUSE Tumbleweed（ARM64）— 实验性").tag("opensuse"); Text("Gentoo（ARM64）— 实验性").tag("gentoo"); Text("Kali Linux \(KaliImage.version)（ARM64）").tag("kali"); Text("Alpine Linux 3.24（ARM64）").tag("alpine"); Text("SteamOS ARM64 — 实验性").tag("steamos") }.pickerStyle(.inline).labelsHidden()
             }
             let installed = manager.environments.filter { ($0.distributionID ?? "alpine") == distribution }
             if !installed.isEmpty {
-                Section("Already Installed") {
+                Section("已安装") {
                     ForEach(installed) { environment in
-                        Button("Configure " + environment.name) { configureExisting(environment) }
+                        Button("配置 " + environment.name) { configureExisting(environment) }
                     }
-                    Text("Uses the existing environment, accounts and files. Switching environments takes effect after relaunch.").font(.footnote).foregroundStyle(.secondary)
+                    Text("使用现有环境、账户和文件。切换环境在重新启动后生效。").font(.footnote).foregroundStyle(.secondary)
                 }
             }
-            Section { Button(installed.isEmpty ? "Continue" : "Install Another Environment") { stepRaw = SetupStep.install.rawValue } }
+            Section { Button(installed.isEmpty ? "继续" : "安装另一个环境") { stepRaw = SetupStep.install.rawValue } }
         case .install: install
         case .relaunch:
-            Section { Text("Linux is installed and selected. Close LinuxRunner completely (swipe it away in the app switcher) and open it again — setup continues with your account.") }
-            Section { Text("iOS allows one Linux runtime per app launch, so this restart is needed once.").font(.footnote).foregroundStyle(.secondary) }
+            Section { Text("Linux 已安装并选中。请完全关闭 LinuxRunner（在应用切换器中向上滑动关闭），然后重新打开——安装会继续进入账户设置。") }
+            Section { Text("iOS 每次启动应用只允许一个 Linux 运行时，因此需要重启一次。").font(.footnote).foregroundStyle(.secondary) }
         case .account: account
         case .desktop: desktop
         case .done:
-            Section { Label("Linux is ready", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                Text("Add applications any time from Packages › App Catalog.").font(.footnote).foregroundStyle(.secondary) }
-            Section { Button { stepRaw = SetupStep.welcome.rawValue; setupRoot = ""; dismiss(); openDesktop() } label: { Label("Open Desktop", systemImage: "desktopcomputer").font(.headline) }.disabled(!LRRuntimeBridge.isRunning()) }
+            Section { Label("Linux 已就绪", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Text("随时可以在“软件包 › 应用目录”中添加应用。").font(.footnote).foregroundStyle(.secondary) }
+            Section { Button { stepRaw = SetupStep.welcome.rawValue; setupRoot = ""; dismiss(); openDesktop() } label: { Label("打开桌面", systemImage: "desktopcomputer").font(.headline) }.disabled(!LRRuntimeBridge.isRunning()) }
         }
         if let working { Section { HStack(spacing: 12) { ProgressView(); Text(working) } } }
         if let problem { Section { Text(problem).foregroundStyle(.red) } }
@@ -108,96 +108,96 @@ struct SetupWizardView: View {
         let alpineBytes = Int64((try? Bundle.main.url(forResource: "root", withExtension: "tar.gz")?.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
         let download = distribution == "debian" ? (manifest?.downloadBytes ?? 0) : distribution == "fedora" ? FedoraImage.bytes : distribution == "kali" ? KaliImage.bytes : ["ubuntu", "pop", "zorin"].contains(distribution) ? UbuntuImage.bytes : distribution == "void" ? VoidImage.bytes : distribution == "nixos" ? ImageDistribution.nixos.bytes : distribution == "manjaro" ? ImageDistribution.manjaro.bytes : distribution == "opensuse" ? 41_000_000 : distribution == "gentoo" ? 247_000_000 : 0
         let installed = distribution == "debian" ? (manifest?.installedBytes ?? 0) : alpineBytes * 3
-        Section("Storage") {
-            row("Download", distribution == "steamos" ? (steamManifest.flatMap { SteamOSInstaller.downloadedImage($0) } != nil ? "Already downloaded" : ByteCountFormatter.string(fromByteCount: steamManifest?.source?.bytes ?? 0, countStyle: .file) + " from Valve") : distribution == "arch" ? "Calculated from the signed package selection" : ["debian", "fedora", "kali", "ubuntu", "pop", "zorin", "void", "nixos", "manjaro", "opensuse", "gentoo"].contains(distribution) ? ByteCountFormatter.string(fromByteCount: download, countStyle: .file) : "None (included in the app)")
-            row(distribution == "debian" || distribution == "steamos" ? "Installed size" : "Installed size (estimate)", distribution == "steamos" ? ByteCountFormatter.string(fromByteCount: steamManifest?.installedBytes ?? 0, countStyle: .file) : distribution == "arch" ? "At least 1.5 GB free for base installation" : distribution == "void" ? "At least 1.5 GB free for base installation" : distribution == "nixos" ? "About 1.1 GB base; packages add more" : distribution == "manjaro" ? "At least 2 GB free for base installation" : distribution == "opensuse" ? "At least 1.5 GB free for base installation" : distribution == "gentoo" ? "About 1.5 GB base with the ebuild tree; at least 3 GB free" : distribution == "fedora" || ["ubuntu", "pop", "zorin"].contains(distribution) ? "At least 2 GB free for base installation" : distribution == "kali" ? "About 0.9 GB base; desktop about 2 GB more; standard tools about 6 GB more" : ByteCountFormatter.string(fromByteCount: installed, countStyle: .file))
+        Section("存储") {
+            row("Download", distribution == "steamos" ? (steamManifest.flatMap { SteamOSInstaller.downloadedImage($0) } != nil ? "已下载" : ByteCountFormatter.string(fromByteCount: steamManifest?.source?.bytes ?? 0, countStyle: .file) + "来自 Valve") : distribution == "arch" ? "根据已签名选择的软件包计算" : ["debian", "fedora", "kali", "ubuntu", "pop", "zorin", "void", "nixos", "manjaro", "opensuse", "gentoo"].contains(distribution) ? ByteCountFormatter.string(fromByteCount: download, countStyle: .file) : "无（已包含在应用中）")
+            row(distribution == "debian" || distribution == "steamos" ? "安装后大小" : "安装后大小（估算）", distribution == "steamos" ? ByteCountFormatter.string(fromByteCount: steamManifest?.installedBytes ?? 0, countStyle: .file) : distribution == "arch" ? "安装基础系统至少需要 1.5 GB 可用空间" : distribution == "void" ? "安装基础系统至少需要 1.5 GB 可用空间" : distribution == "nixos" ? "基础约 1.1 GB；软件包会额外占用空间" : distribution == "manjaro" ? "安装基础系统至少需要 2 GB 可用空间" : distribution == "opensuse" ? "安装基础系统至少需要 1.5 GB 可用空间" : distribution == "gentoo" ? "含 ebuild 树的基础约 1.5 GB；至少需要 3 GB 可用空间" : distribution == "fedora" || ["ubuntu", "pop", "zorin"].contains(distribution) ? "安装基础系统至少需要 2 GB 可用空间" : distribution == "kali" ? "基础约 0.9 GB；桌面约再占 2 GB；标准工具约再占 6 GB" : ByteCountFormatter.string(fromByteCount: installed, countStyle: .file))
             row("Available", ByteCountFormatter.string(fromByteCount: free, countStyle: .file))
         }
         if distribution == "debian" {
             Section {
-                if debian.running { Text(debian.message); ProgressView(value: debian.fraction); Button("Cancel", role: .destructive) { debian.cancel() } }
-                else { Button("Install Debian") { startInstall() }.disabled(free < max(Int64(1 << 30), download + installed)) }
-                if let failure = debian.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { startInstall() } }
-            } footer: { Text("Official Debian packages, checked against Debian's signed index. The desktop, sound and account tools are added in the next steps.") }
+                if debian.running { Text(debian.message); ProgressView(value: debian.fraction); Button("取消", role: .destructive) { debian.cancel() } }
+                else { Button("安装 Debian") { startInstall() }.disabled(free < max(Int64(1 << 30), download + installed)) }
+                if let failure = debian.failure { Text(failure).foregroundStyle(.red); Button("重试") { startInstall() } }
+            } footer: { Text("来自官方 Debian 软件包，并对照 Debian 的签名索引校验。桌面、声音和账户工具会在后续步骤中添加。") }
         } else if distribution == "arch" {
             Section {
-                if arch.running { Text(arch.message); ProgressView(value: arch.fraction); Button("Cancel", role: .destructive) { arch.cancel() } }
-                else { Button("Install Arch Linux ARM") { startInstall() }.disabled(free < Int64(1_500_000_000)) }
-                if let failure = arch.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { startInstall() } }
-            } footer: { Text("Official signed Arch Linux ARM packages. Verified downloads are kept for retry. First-start configuration finishes before desktop packages are installed.") }
+                if arch.running { Text(arch.message); ProgressView(value: arch.fraction); Button("取消", role: .destructive) { arch.cancel() } }
+                else { Button("安装 Arch Linux ARM") { startInstall() }.disabled(free < Int64(1_500_000_000)) }
+                if let failure = arch.failure { Text(failure).foregroundStyle(.red); Button("重试") { startInstall() } }
+            } footer: { Text("官方签名的 Arch Linux ARM 软件包。已校验的下载会保留以便重试。首次启动配置完成后才会安装桌面软件包。") }
         } else if distribution == "fedora" {
             Section {
-                if fedora.running { Text(fedora.message); ProgressView(value: fedora.fraction); Button("Cancel", role: .destructive) { fedora.cancel() } }
-                else { Button("Install Fedora Linux") { startInstall() }.disabled(free < Int64(2_000_000_000)) }
-                if let failure = fedora.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { startInstall() } }
-            } footer: { Text("Authenticates Fedora's official AArch64 WSL userspace image; runs it with LinuxRunner, without WSL, a Linux kernel or systemd. The lightweight GTK/X11 desktop and experimental KDE Plasma are available. Fedora sound is not yet qualified.") }
+                if fedora.running { Text(fedora.message); ProgressView(value: fedora.fraction); Button("取消", role: .destructive) { fedora.cancel() } }
+                else { Button("安装 Fedora Linux") { startInstall() }.disabled(free < Int64(2_000_000_000)) }
+                if let failure = fedora.failure { Text(failure).foregroundStyle(.red); Button("重试") { startInstall() } }
+            } footer: { Text("校验并安装 Fedora 官方 AArch64 WSL 用户空间镜像；由 LinuxRunner 运行，不需要 WSL、Linux 内核或 systemd。提供轻量 GTK/X11 桌面和实验性 KDE Plasma。Fedora 的声音尚未验证。") }
         } else if distribution == "kali" {
             Section {
-                if kali.running { Text(kali.message); ProgressView(value: kali.fraction); Button("Cancel", role: .destructive) { kali.cancel() } }
-                else { Button("Install Kali Linux") { startInstall() }.disabled(free < Int64(2_000_000_000)) }
-                if let failure = kali.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { startInstall() } }
-            } footer: { Text("Kali's official ARM64 root filesystem (\(KaliImage.version)), checked against its published SHA-256; packages come from Kali's signed archive. The image's preset root and kali passwords are locked at first start; you create your own account next. Runs with LinuxRunner, without a Linux kernel or systemd.") }
+                if kali.running { Text(kali.message); ProgressView(value: kali.fraction); Button("取消", role: .destructive) { kali.cancel() } }
+                else { Button("安装 Kali Linux") { startInstall() }.disabled(free < Int64(2_000_000_000)) }
+                if let failure = kali.failure { Text(failure).foregroundStyle(.red); Button("重试") { startInstall() } }
+            } footer: { Text("Kali 官方 ARM64 根文件系统（\(KaliImage.version)），对照其公布的 SHA-256 校验；软件包来自 Kali 的签名软件源。镜像预设的 root 和 kali 密码会在首次启动时锁定；随后由你创建自己的账户。由 LinuxRunner 运行，不需要 Linux 内核或 systemd。") }
         } else if ["ubuntu", "pop", "zorin"].contains(distribution) {
             let flavor = UbuntuFlavor(rawValue: distribution)
             Section {
-                if ubuntu.running { Text(ubuntu.message); ProgressView(value: ubuntu.fraction); Button("Cancel", role: .destructive) { ubuntu.cancel() } }
+                if ubuntu.running { Text(ubuntu.message); ProgressView(value: ubuntu.fraction); Button("取消", role: .destructive) { ubuntu.cancel() } }
                 else { Button("Install \(flavor?.name ?? "Ubuntu")") { startInstall() }.disabled(free < Int64(2_000_000_000)) }
-                if let failure = ubuntu.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { startInstall() } }
-            } footer: { Text(flavor.map { "\($0.name) \($0.version) is Ubuntu 24.04 with \($0.vendor) on top. LinuxRunner installs Canonical's official Ubuntu Base ARM64 (verified against its signed checksum), then adds \($0.vendor) (verified with its signing key) during desktop setup." } ?? "Official Ubuntu Base ARM64, verified against Canonical's signed checksum.") }
+                if let failure = ubuntu.failure { Text(failure).foregroundStyle(.red); Button("重试") { startInstall() } }
+            } footer: { Text(flavor.map { "\($0.name) \($0.version) 是 Ubuntu 24.04 加上 \($0.vendor)。LinuxRunner 会安装 Canonical 官方的 Ubuntu Base ARM64（对照其签名校验和验证），然后在桌面设置期间添加 \($0.vendor)（用其签名密钥验证）。" } ?? "官方 Ubuntu Base ARM64，已对照 Canonical 的签名校验和验证。") }
         } else if distribution == "void" {
             Section {
-                if voidInstaller.running { Text(voidInstaller.message); ProgressView(value: voidInstaller.fraction); Button("Cancel", role: .destructive) { voidInstaller.cancel() } }
-                else { Button("Install Void Linux") { startInstall() }.disabled(free < Int64(1_500_000_000)) }
-                if let failure = voidInstaller.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { startInstall() } }
-            } footer: { Text("Void Linux's official ARM64 ROOTFS (\(VoidImage.version)), checked against Void's signed checksum; packages come from Void's signed xbps repositories. The image's preset root password is locked at first start; you create your own account next. Runs with LinuxRunner, without a Linux kernel or runit.") }
+                if voidInstaller.running { Text(voidInstaller.message); ProgressView(value: voidInstaller.fraction); Button("取消", role: .destructive) { voidInstaller.cancel() } }
+                else { Button("安装 Void Linux") { startInstall() }.disabled(free < Int64(1_500_000_000)) }
+                if let failure = voidInstaller.failure { Text(failure).foregroundStyle(.red); Button("重试") { startInstall() } }
+            } footer: { Text("Void Linux 官方 ARM64 ROOTFS（\(VoidImage.version)），对照 Void 的签名校验和验证；软件包来自 Void 的签名 xbps 软件源。镜像预设的 root 密码会在首次启动时锁定；随后由你创建自己的账户。由 LinuxRunner 运行，不需要 Linux 内核或 runit。") }
         } else if let installer = imageInstaller {
-            ImageInstallSection(installer: installer, free: free, note: ["gentoo"].contains(distribution) ? " Terminal environment; desktops are not offered on \(installer.image.name) yet." : "") { startInstall() }
+            ImageInstallSection(installer: installer, free: free, note: ["gentoo"].contains(distribution) ? " 终端环境；\(installer.image.name) 目前尚未提供桌面。" : "") { startInstall() }
         } else if distribution == "steamos" {
             Section {
                 Text(steamos.message)
                 if steamos.running {
                     ProgressView(value: steamos.fraction)
-                    Button("Cancel Installation", role: .destructive) { steamos.cancel() }
+                    Button("取消安装", role: .destructive) { steamos.cancel() }
                 } else {
                     let required = steamManifest?.directRequiredFreeBytes(imagePresent: steamManifest.flatMap { SteamOSInstaller.downloadedImage($0) } != nil) ?? .max
-                    Button(steamos.failure == nil ? "Install SteamOS" : "Try Again") { installSteamOSFromValve() }
+                    Button(steamos.failure == nil ? "安装 SteamOS" : "重试") { installSteamOSFromValve() }
                         .disabled(steamManifest?.supportsDirectInstall != true || free < required)
                     if free < required, required != .max {
-                        Text("Needs " + ByteCountFormatter.string(fromByteCount: required, countStyle: .file) + " free while installing; about " + ByteCountFormatter.string(fromByteCount: steamManifest?.streamInstalledBytes ?? 0, countStyle: .file) + " stays in use afterwards.").foregroundStyle(.secondary)
+                        Text("需要 " + ByteCountFormatter.string(fromByteCount: required, countStyle: .file) + "安装期间需要 " + ByteCountFormatter.string(fromByteCount: steamManifest?.streamInstalledBytes ?? 0, countStyle: .file) + "之后会持续占用。").foregroundStyle(.secondary)
                     }
                     if FileManager.default.fileExists(atPath: SteamOSInstaller.preparedArchiveURL.path) {
-                        Button("Install Prepared SteamOS Archive") { installSteamOS(from: SteamOSInstaller.preparedArchiveURL) }
+                        Button("安装准备好的 SteamOS 归档") { installSteamOS(from: SteamOSInstaller.preparedArchiveURL) }
                             .disabled(steamManifest == nil || free < (steamManifest?.requiredFreeBytes ?? Int64.max))
                     }
                 }
                 if let failure = steamos.failure { Text(failure).foregroundStyle(.red) }
-                if steamManifest == nil { Text("This build has no supported SteamOS manifest.").foregroundStyle(.secondary) }
-            } footer: { Text("Downloads Valve's SteamFrame recovery image from Valve's server, checks its published SHA-256, and installs its ARM64 system with a terminal and the Plasma X11 desktop. Two display packages (x11vnc, libvncserver) come from Arch Linux ARM with pinned checksums. The download is removed after installation. Keep LinuxRunner open while it installs.") }
+                if steamManifest == nil { Text("此版本没有受支持的 SteamOS 清单。").foregroundStyle(.secondary) }
+            } footer: { Text("从 Valve 服务器下载 SteamFrame 恢复镜像，校验其公布的 SHA-256，并安装其 ARM64 系统，包含终端和 Plasma X11 桌面。两个显示相关软件包（x11vnc、libvncserver）来自 Arch Linux ARM，并使用固定校验和。安装完成后会删除下载文件。安装期间请保持 LinuxRunner 打开。") }
         } else if distribution == "alpine" {
-            Section { if manager.busy { ProgressView("Unpacking Alpine Linux…") } else { Button("Install Alpine") { startInstall() } }
+            Section { if manager.busy { ProgressView("正在解包 Alpine Linux…") } else { Button("安装 Alpine") { startInstall() } }
                 if let error = manager.error { Text(error).foregroundStyle(.red) } }
         }
     }
 
     @ViewBuilder private var account: some View {
         if !LRRuntimeBridge.isRunning() || (!setupRoot.isEmpty && LRRuntimeBridge.activeRootName() != setupRoot) {
-            Section { Text("Close LinuxRunner completely and open it again to continue.") }
+            Section { Text("请完全关闭 LinuxRunner 并重新打开以继续。") }
         } else {
             let existing = LRRuntimeBridge.linuxAccounts().filter { $0["name"] != "root" && ($0["uid"].flatMap(Int.init) ?? 0) >= 1000 }
             if !existing.isEmpty {
-                Section("Use an existing account") {
+                Section("使用现有账户") {
                     ForEach(existing, id: \.self) { account in Button(account["name"] ?? "") { useAccount(account["name"] ?? "") }.disabled(working != nil) }
                 }
             }
-            Section(existing.isEmpty ? "Create your account" : "Or create a new account") {
-                TextField("Username", text: $username).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username)
-                SecureField("Password", text: $password).textContentType(.newPassword)
-                SecureField("Confirm password", text: $confirmation).textContentType(.newPassword)
-                Toggle("Administrator (can use sudo)", isOn: $administrator)
-                Button("Create Account") { createAccount() }.disabled(working != nil || username.isEmpty || password.isEmpty || password != confirmation)
-                if !confirmation.isEmpty && password != confirmation { Text("The passwords do not match.").font(.footnote).foregroundStyle(.orange) }
+            Section(existing.isEmpty ? "创建你的账户" : "或创建新账户") {
+                TextField("用户名", text: $username).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username)
+                SecureField("密码", text: $password).textContentType(.newPassword)
+                SecureField("确认密码", text: $confirmation).textContentType(.newPassword)
+                Toggle("管理员（可使用 sudo）", isOn: $administrator)
+                Button("创建账户") { createAccount() }.disabled(working != nil || username.isEmpty || password.isEmpty || password != confirmation)
+                if !confirmation.isEmpty && password != confirmation { Text("两次输入的密码不一致。").font(.footnote).foregroundStyle(.orange) }
             }
-            Section { Text("Lowercase letters, digits, - and _. LinuxRunner stores only Linux's own password hash, never the password.").font(.footnote).foregroundStyle(.secondary) }
+            Section { Text("小写字母、数字、- 和 _。LinuxRunner 只保存 Linux 自身的密码哈希，绝不保存密码本身。").font(.footnote).foregroundStyle(.secondary) }
         }
     }
 
@@ -205,13 +205,13 @@ struct SetupWizardView: View {
         if LRRuntimeBridge.activeEnvironmentIsSteamOS() {
             Section {
                 Label("SteamOS Plasma X11", systemImage: "desktopcomputer")
-                Text("SteamOS includes the Plasma desktop; LinuxRunner adds its display bridge. This experiment uses software rendering.")
-                if desktopReady { Label("Desktop components checked", systemImage: "checkmark"); Button("Continue") { stepRaw = SetupStep.done.rawValue } }
-                else { Button("Check SteamOS Desktop") { prepareDesktop() }.disabled(working != nil) }
+                Text("SteamOS 自带 Plasma 桌面；LinuxRunner 为其添加显示桥接。此实验使用软件渲染。")
+                if desktopReady { Label("桌面组件已检查", systemImage: "checkmark"); Button("继续") { stepRaw = SetupStep.done.rawValue } }
+                else { Button("检查 SteamOS 桌面") { prepareDesktop() }.disabled(working != nil) }
             }
         } else {
         let distro = DesktopCatalog.activeDistribution()
-        Section(header: Text("Choose a Desktop"), footer: Text("Each desktop comes from \(DesktopCatalog.distributionName(distro))'s own packages (network needed). The display, input and file-sharing components every desktop uses are installed first. You can add or switch desktops later in Settings › Desktop Environment; existing settings and files are kept.")) {
+        Section(header: Text("选择桌面"), footer: Text("每个桌面都来自 \(DesktopCatalog.distributionName(distro)) 自带的软件包（需要联网）。会先安装所有桌面共用的显示、输入和文件共享组件。之后可在“设置 › 桌面环境”中添加或切换桌面；现有设置和文件都会保留。")) {
             // Only desktops this distribution can install and start are listed.
             ForEach(DesktopCatalog.options.filter { DesktopCatalog.unavailableReason($0.id, distro) == nil }) { option in desktopChoiceRow(option, distro: distro) }
         }
@@ -228,22 +228,22 @@ struct SetupWizardView: View {
             if let working {
                 HStack { ProgressView(); Text(working).font(.callout) }
             } else if desktopReady && DesktopCatalog.isInstalled(chosen.id) {
-                Label("\(chosen.title) is installed and selected", systemImage: "checkmark.circle.fill")
-                Button("Continue") { stepRaw = SetupStep.done.rawValue }
+                Label("\(chosen.title) 已安装并选中", systemImage: "checkmark.circle.fill")
+                Button("继续") { stepRaw = SetupStep.done.rawValue }
             } else {
-                Button(DesktopCatalog.isInstalled(chosen.id) && desktopReady ? "Use \(chosen.title)" : "Install \(chosen.title)") { installChosenDesktop() }
+                Button(DesktopCatalog.isInstalled(chosen.id) && desktopReady ? "使用 \(chosen.title)" : "安装 \(chosen.title)") { installChosenDesktop() }
                     .disabled(DesktopCatalog.unavailableReason(chosen.id, distro) != nil)
-                if problem != nil { Button("Retry") { installChosenDesktop() } }
+                if problem != nil { Button("重试") { installChosenDesktop() } }
             }
         } footer: {
-            if problem != nil { Text("The package log is kept; Settings › Repair Center can check and repair the package database without deleting your files.") }
+            if problem != nil { Text("软件包日志会保留；可在“设置 › 修复中心”检查并修复软件包数据库，不会删除你的文件。") }
         }
         if distro == "kali" && desktopReady {
-            Section(header: Text("Kali Tools (Optional)"), footer: Text("Kali's standard tool selection (kali-linux-default) from Kali's signed archive: about 1.5 GB to download and 6 GB installed. Tools that need kernel access, such as monitor-mode Wi-Fi, raw packet capture or kernel modules, install but cannot use those features on iOS.")) {
-                if LRRuntimeBridge.kaliToolsInstalled() || extraDesktops.contains("kali-tools") { Label("Kali standard tools installed", systemImage: "checkmark") }
+            Section(header: Text("Kali 工具（可选）"), footer: Text("Kali 的标准工具集（kali-linux-default），来自 Kali 的签名软件源：下载约 1.5 GB，安装后约 6 GB。需要内核权限的工具（如监控模式 Wi-Fi、原始数据包捕获或内核模块）可以安装，但在 iOS 上无法使用这些功能。")) {
+                if LRRuntimeBridge.kaliToolsInstalled() || extraDesktops.contains("kali-tools") { Label("Kali 标准工具已安装", systemImage: "checkmark") }
                 else {
-                    Button("Install Kali Standard Tools") {
-                        problem = nil; working = "Kali tools: starting"
+                    Button("安装 Kali 标准工具") {
+                        problem = nil; working = "Kali 工具：正在启动"
                         LRRuntimeBridge.installKaliTools({ working = "Kali tools: \($0)" }) { error in
                             working = nil
                             if let error { problem = error.localizedDescription } else { extraDesktops.insert("kali-tools") }
@@ -268,7 +268,7 @@ struct SetupWizardView: View {
                             Text(badge).font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(Capsule().fill((badge == "Recommended" ? Color.accentColor : Color.secondary).opacity(0.15)))
                         }
-                        if DesktopCatalog.isInstalled(option.id) && desktopReady { Text("Installed").font(.caption2).foregroundStyle(.green) }
+                        if DesktopCatalog.isInstalled(option.id) && desktopReady { Text("已安装").font(.caption2).foregroundStyle(.green) }
                     }
                     Text(option.detail).font(.caption).foregroundStyle(.secondary)
                     if let reason { Label(reason, systemImage: "info.circle").font(.caption).foregroundStyle(.orange) }
@@ -327,7 +327,7 @@ struct SetupWizardView: View {
                 while manager.busy { try? await Task.sleep(nanoseconds: 300_000_000) }
                 if let created = manager.environments.first(where: { !known.contains($0.rootfsName) }) { finish(created.rootfsName) }
             }
-        } else { problem = "Choose a supported Linux distribution before installing." }
+        } else { problem = "安装前请先选择一个受支持的 Linux 发行版。" }
     }
 
     private func installSteamOSFromValve() {
@@ -375,12 +375,12 @@ struct SetupWizardView: View {
         guard DesktopCatalog.unavailableReason(option.id, DesktopCatalog.activeDistribution()) == nil else { return }
         let needsExtra = option.id != "linuxrunner" && !DesktopCatalog.isInstalled(option.id)
         let total = needsExtra ? 2 : 1
-        problem = nil; working = "Step 1 of \(total) · Desktop components: starting"
+        problem = nil; working = "第 1 步，共 \(total) 步 · 桌面组件：正在启动"
         LRRuntimeBridge.prepareDesktopProfile({ working = "Step 1 of \(total) · Desktop components: \($0)" }) { error in
             if let error { working = nil; problem = error.localizedDescription; return }
             desktopReady = true
             guard needsExtra, let install = DesktopCatalog.installer(option.id) else { selectDesktop(option.id); return }
-            working = "Step 2 of 2 · \(option.title): starting"
+            working = "第 2 步，共 2 步 · \(option.title)：正在启动"
             install({ working = "Step 2 of 2 · \(option.title): \($0)" }) { error in
                 if let error { working = nil; problem = error.localizedDescription; return }
                 selectDesktop(option.id)
@@ -391,7 +391,7 @@ struct SetupWizardView: View {
     // SteamOS: the image already contains Plasma; this only runs its
     // offline profile check (steamos-profile.sh) and selects Plasma.
     private func prepareDesktop() {
-        problem = nil; working = "Checking the SteamOS desktop"
+        problem = nil; working = "正在检查 SteamOS 桌面"
         LRRuntimeBridge.prepareDesktopProfile({ working = $0 }) { error in
             working = nil
             if let error { problem = error.localizedDescription } else { desktopReady = true; selectDesktop("plasma") }
@@ -425,21 +425,21 @@ struct DesktopOption: Identifiable {
 // desktop-profile.sh. Pickers list only the available ones.
 enum DesktopCatalog {
     static var options: [DesktopOption] { [
-        DesktopOption(id: "linuxrunner", title: "LinuxRunner Desktop", detail: "Openbox with a panel and file manager. Fastest start and lowest memory use; best for first-time Linux users.", experimental: false, lightweight: true),
-        DesktopOption(id: "xfce", title: "Xfce", detail: "The Xfce desktop: panel, menu, Thunar file manager and settings. On Kali, Kali's own desktop with its menu, themes and wallpaper.", experimental: false, lightweight: true),
-        DesktopOption(id: "lxqt", title: "LXQt", detail: "A light, traditional Qt desktop with a start menu, panel and file manager.", experimental: false, lightweight: true),
-        DesktopOption(id: "i3", title: "i3", detail: "An X11 tiling window manager. Super+Enter opens a terminal; Super+D opens the application launcher.", experimental: true, lightweight: true),
+        DesktopOption(id: "linuxrunner", title: "LinuxRunner Desktop", detail: "Openbox 搭配面板和文件管理器。启动最快、内存占用最低；适合初次使用 Linux 的用户。", experimental: false, lightweight: true),
+        DesktopOption(id: "xfce", title: "Xfce", detail: "Xfce 桌面：面板、菜单、Thunar 文件管理器和设置。在 Kali 上为 Kali 自带桌面，包含其菜单、主题和壁纸。", experimental: false, lightweight: true),
+        DesktopOption(id: "lxqt", title: "LXQt", detail: "轻量的传统 Qt 桌面，带开始菜单、面板和文件管理器。", experimental: false, lightweight: true),
+        DesktopOption(id: "i3", title: "i3", detail: "X11 平铺窗口管理器。Super+Enter 打开终端；Super+D 打开应用启动器。", experimental: true, lightweight: true),
         LRRuntimeBridge.activeFlavor() == "zorin"
             ? DesktopOption(id: "gnome", title: "Zorin Desktop", detail: "Zorin OS's own desktop: GNOME Shell with the Zorin menu, taskbar, desktop icons, tiling and Zorin themes. Requires a regular user and substantial memory.", experimental: true, lightweight: false)
-            : DesktopOption(id: "gnome", title: "Ubuntu GNOME", detail: "Ubuntu's GNOME Shell, dock, Yaru theme and wallpapers. Requires a regular user and substantial memory.", experimental: true, lightweight: false),
-        DesktopOption(id: "wayfire", title: "Wayfire", detail: "A Wayland compositor with a panel and dock, running in the X display.", experimental: false, lightweight: false),
-        DesktopOption(id: "enlightenment", title: "Enlightenment", detail: "A distinctive desktop with its own compositor; large download.", experimental: false, lightweight: false),
-        DesktopOption(id: "plasma", title: "KDE Plasma", detail: "The full KDE desktop. Heaviest option: slowest start and highest memory use.", experimental: true, lightweight: false),
-        DesktopOption(id: "hyprland", title: "Hyprland", detail: "A tiling Wayland compositor with Waybar, for keyboard-driven use.", experimental: true, lightweight: false),
-        DesktopOption(id: "mate", title: "MATE", detail: "A classic, traditional desktop (the continuation of GNOME 2): panel, menus and the Caja file manager. Light and familiar.", experimental: true, lightweight: true),
-        DesktopOption(id: "cinnamon", title: "Cinnamon", detail: "Linux Mint's desktop: a Windows-like taskbar and menu. Composites on the GPU when Metal GPU is active.", experimental: true, lightweight: false),
-        DesktopOption(id: "cosmic", title: "COSMIC", detail: "Pop!_OS's own desktop by System76, on the GPU. Experimental: the desktop and apps run, but the panel and dock are not shown yet.", experimental: true, lightweight: false),
-        DesktopOption(id: "budgie", title: "Budgie", detail: "A modern, elegant desktop with a clean panel and the Raven side bar. Requires a regular user.", experimental: true, lightweight: false),
+            : DesktopOption(id: "gnome", title: "Ubuntu GNOME", detail: "Ubuntu 的 GNOME Shell、Dock、Yaru 主题和壁纸。需要普通用户和较大内存。", experimental: true, lightweight: false),
+        DesktopOption(id: "wayfire", title: "Wayfire", detail: "带面板和 Dock 的 Wayland 合成器，运行在 X 显示中。", experimental: false, lightweight: false),
+        DesktopOption(id: "enlightenment", title: "Enlightenment", detail: "有独立合成器的特色桌面；下载体积较大。", experimental: false, lightweight: false),
+        DesktopOption(id: "plasma", title: "KDE Plasma", detail: "完整的 KDE 桌面。最重的选项：启动最慢、内存占用最高。", experimental: true, lightweight: false),
+        DesktopOption(id: "hyprland", title: "Hyprland", detail: "带 Waybar 的平铺 Wayland 合成器，适合键盘操作。", experimental: true, lightweight: false),
+        DesktopOption(id: "mate", title: "MATE", detail: "经典传统桌面（GNOME 2 的延续）：面板、菜单和 Caja 文件管理器。轻量且熟悉。", experimental: true, lightweight: true),
+        DesktopOption(id: "cinnamon", title: "Cinnamon", detail: "Linux Mint 的桌面：类似 Windows 的任务栏和菜单。Metal GPU 启用时由 GPU 合成。", experimental: true, lightweight: false),
+        DesktopOption(id: "cosmic", title: "COSMIC", detail: "System76 为 Pop!_OS 打造的桌面，运行在 GPU 上。实验性：桌面和应用可运行，但面板和 Dock 尚未显示。", experimental: true, lightweight: false),
+        DesktopOption(id: "budgie", title: "Budgie", detail: "现代优雅的桌面，带简洁面板和 Raven 侧栏。需要普通用户。", experimental: true, lightweight: false),
     ] }
     static func option(_ id: String) -> DesktopOption { options.first { $0.id == id } ?? options[0] }
     static func activeDistribution() -> String {
@@ -480,16 +480,16 @@ enum DesktopCatalog {
         return d
     }
     static func unavailableReason(_ id: String, _ d: String) -> String? {
-        if id == "i3" && LRRuntimeBridge.activeEnvironmentIsSteamOS() { return "i3 installation is not available for this environment." }
+        if id == "i3" && LRRuntimeBridge.activeEnvironmentIsSteamOS() { return "此环境无法安装 i3。" }
         let key = catalogKey(d)
         if verified[key]?.contains(id) == true { return nil }
         switch (id, key) {
-        case ("gnome", _): return "Ubuntu GNOME and Zorin Desktop are offered on Ubuntu and Zorin OS."
-        case ("cosmic", _): return "COSMIC is Pop!_OS's desktop; it is offered on Pop!_OS."
-        case ("hyprland", _): return "Hyprland needs Arch Linux ARM, which packages it for this setup."
-        case ("enlightenment", "debian"): return "Debian's Enlightenment session stops at its splash screen in LinuxRunner."
-        case ("cinnamon", "alpine"), ("budgie", "alpine"): return "Alpine Linux does not package this desktop."
-        default: return "Not yet verified on \(distributionName(d)) in LinuxRunner, so it is not offered."
+        case ("gnome", _): return "Ubuntu GNOME 和 Zorin 桌面仅在 Ubuntu 和 Zorin OS 上提供。"
+        case ("cosmic", _): return "COSMIC 是 Pop!_OS 的桌面，仅在 Pop!_OS 上提供。"
+        case ("hyprland", _): return "Hyprland 需要 Arch Linux ARM，该发行版为本设置提供了对应软件包。"
+        case ("enlightenment", "debian"): return "Debian 的 Enlightenment 会话在 LinuxRunner 中会停在启动画面。"
+        case ("cinnamon", "alpine"), ("budgie", "alpine"): return "Alpine Linux 未打包此桌面。"
+        default: return "尚未在 LinuxRunner 的 \(distributionName(d)) 上验证，因此不提供。"
         }
     }
     /// What pickers list: verified desktops, plus any already installed.
@@ -535,9 +535,9 @@ private struct ImageInstallSection: View {
     let start: () -> Void
     var body: some View {
         Section {
-            if installer.running { Text(installer.message); ProgressView(value: installer.fraction); Button("Cancel", role: .destructive) { installer.cancel() } }
-            else { Button("Install \(installer.image.name)") { start() }.disabled(free < installer.image.minimumFree) }
-            if let failure = installer.failure { Text(failure).foregroundStyle(.red); Button("Try Again") { start() } }
+            if installer.running { Text(installer.message); ProgressView(value: installer.fraction); Button("取消", role: .destructive) { installer.cancel() } }
+            else { Button("安装 \(installer.image.name)") { start() }.disabled(free < installer.image.minimumFree) }
+            if let failure = installer.failure { Text(failure).foregroundStyle(.red); Button("重试") { start() } }
         } footer: { Text(installer.image.source + note) }
     }
 }

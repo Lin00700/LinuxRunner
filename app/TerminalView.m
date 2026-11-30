@@ -192,7 +192,7 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
 #pragma mark Styling
 
 - (void)_updateStyle {
-    NSAssert(NSThread.isMainThread, @"This method needs to be called on the main thread");
+    NSAssert(NSThread.isMainThread, @"此方法必须在主线程调用");
     UserPreferences *prefs = [UserPreferences shared];
     Palette *palette = prefs.palette;
     if (self.overrideAppearance != OverrideAppearanceNone) {
@@ -431,7 +431,7 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
     return nil;
 }
 
-// The only reason to have this selected range is to prevent the "speak selection" context action from failing to get the current selection and falling back on calling copy:. It doesn't even have to work, it seems...
+// The only reason to have this selected range is to prevent the "朗读所选内容" context action from failing to get the current selection and falling back on calling copy:. It doesn't even have to work, it seems...
 
 - (UITextRange *)selectedTextRange {
     return self.selectedRange;
@@ -507,7 +507,7 @@ static NSString *const HANDLERS[] = {@"syncFocus", @"focus", @"newScrollHeight",
 - (UIMenu *)editMenuInteraction:(UIEditMenuInteraction *)interaction menuForConfiguration:(UIEditMenuConfiguration *)configuration suggestedActions:(NSArray<UIMenuElement *> *)suggestedActions API_AVAILABLE(ios(16.0)) {
     __weak TerminalView *view = self;
     UIAction *copy = [UIAction actionWithTitle:@"Copy" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *action) { [view copy:nil]; }];
-    UIAction *selectAll = [UIAction actionWithTitle:@"Select All" image:nil identifier:nil handler:^(UIAction *action) { [view selectAll:nil]; }];
+    UIAction *selectAll = [UIAction actionWithTitle:@"全选" image:nil identifier:nil handler:^(UIAction *action) { [view selectAll:nil]; }];
     return [UIMenu menuWithChildren:@[copy, selectAll]];
 }
 
@@ -655,7 +655,7 @@ static const char *metaKeys = "abcdefghijklmnopqrstuvwxyz0123456789-=[]\\;',./";
     [_keyCommands addObject:[UIKeyCommand keyCommandWithInput:@"k"
                                                 modifierFlags:UIKeyModifierCommand|UIKeyModifierShift
                                                        action:@selector(clearScrollback:)
-                                         discoverabilityTitle:@"Clear Scrollback"]];
+                                         discoverabilityTitle:@"清除回滚内容"]];
     return _keyCommands;
 }
 

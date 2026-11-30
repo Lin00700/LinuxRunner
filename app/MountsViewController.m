@@ -66,7 +66,7 @@
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
-    return @"External folders are mounted under /mnt/<short name>.";
+    return @"外部文件夹挂载在 /mnt/<短名称> 下。";
 }
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
@@ -75,10 +75,10 @@
 
     NSError *error = nil;
     if (!iosfs_add_external_folder_mount_url(urls[0], &error)) {
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Mount Failed"
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"挂载失败"
                                                                        message:error.localizedDescription
                                                                 preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
         [self presentViewController:alert animated:YES completion:nil];
         return;
     }

@@ -57,21 +57,21 @@ static NSURL *PrepareSupportFull(NSError **error){
     for(NSString *component in [LRGUIFolder componentsSeparatedByString:@"/"]){
         folder=[folder URLByAppendingPathComponent:component isDirectory:YES];
         NSNumber *symlink=nil;[folder getResourceValue:&symlink forKey:NSURLIsSymbolicLinkKey error:nil];
-        if(symlink.boolValue){if(error)*error=GUIError(@"Managed support directory is a symbolic link.");return nil;}
+        if(symlink.boolValue){if(error)*error=GUIError(@"受支持的目录是符号链接。");return nil;}
         if(![fm createDirectoryAtURL:folder withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error])return nil;
     }
     NSURL *bundle=[NSBundle.mainBundle URLForResource:@"GUISupport" withExtension:@"bundle"];
     NSData *manifestData=[NSData dataWithContentsOfURL:[bundle URLByAppendingPathComponent:@"support-manifest.json"] options:0 error:error];
     if(!manifestData)return nil;
     NSDictionary *manifest=[NSJSONSerialization JSONObjectWithData:manifestData options:0 error:error];
-    if(![manifest isKindOfClass:NSDictionary.class]||![manifest[@"schema"] isEqual:@1]||![manifest[@"resources"] isKindOfClass:NSArray.class]){if(error)*error=GUIError(@"Invalid bundled GUI support manifest.");return nil;}
+    if(![manifest isKindOfClass:NSDictionary.class]||![manifest[@"schema"] isEqual:@1]||![manifest[@"resources"] isKindOfClass:NSArray.class]){if(error)*error=GUIError(@"内置 GUI 支持清单无效。");return nil;}
     [LRRuntimeBridge logCategory:@"SUPPORT_DEPLOY" event:[NSString stringWithFormat:@"version=%@ destination=/home/mobile/Downloads/%@",manifest[@"version"],LRGUIFolder]];
     NSMutableArray *resources=[manifest[@"resources"] mutableCopy];
     [resources addObject:@{@"name":@"support.sha256",@"mode":@"0644"}];
     [resources addObject:@{@"name":@"support-manifest.json",@"mode":@"0644"}];
     for(NSDictionary *resource in resources){
         NSString *name=resource[@"name"];
-        if(![name isKindOfClass:NSString.class]||!name.length||![name isEqual:name.lastPathComponent]||[name hasPrefix:@"."]){if(error)*error=GUIError(@"Invalid support-resource name.");return nil;}
+        if(![name isKindOfClass:NSString.class]||!name.length||![name isEqual:name.lastPathComponent]||[name hasPrefix:@"."]){if(error)*error=GUIError(@"支持资源名称无效。");return nil;}
         NSData *source=[NSData dataWithContentsOfURL:[bundle URLByAppendingPathComponent:name] options:0 error:error];
         if(!source)return nil;
         if(resource[@"sha256"]&&![SupportSHA256(source) isEqual:resource[@"sha256"]]){if(error)*error=GUIError([NSString stringWithFormat:@"Bundled support checksum mismatch: %@",name]);return nil;}
@@ -96,7 +96,7 @@ static NSString *ApplicationPreflightFailure(NSURL *session) {
     NSData *data=[file readDataToEndOfFile];[file closeFile];NSString *output=[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding];
     for(NSString *line in [output componentsSeparatedByString:@"\n"])
         if(([line hasPrefix:@"BROWSER_PREFLIGHT:"]||[line hasPrefix:@"FIREFOX_PREFLIGHT:"]||[line hasPrefix:@"SUPPORT_DEPLOY:"])&&[line containsString:@"result=FAIL"])
-            return [line stringByAppendingString:@". See GUI Logs for details."];
+            return [line stringByAppendingString:@"。详情请查看 GUI 日志。"];
     return nil;
 }
 
@@ -155,12 +155,12 @@ static id<LRCursorDisplay> LRExternalCursorDisplay(void);
         self.layer.cornerRadius=20;self.layer.cornerCurve=kCACornerCurveContinuous;
         self.layer.borderWidth=1;self.layer.borderColor=[UIColor colorWithWhite:1 alpha:.12].CGColor;
         self.multipleTouchEnabled=YES;self.isAccessibilityElement=YES;
-        self.accessibilityLabel=@"Desktop touchpad";
-        self.accessibilityHint=@"Slide to move the pointer, tap to click, two fingers to scroll or tap for right click, hold then slide to drag.";
+        self.accessibilityLabel=@"桌面触控板";
+        self.accessibilityHint=@"滑动移动指针，轻点单击，双指滚动或轻点右键，按住后滑动拖动。";
         self.accessibilityTraits=UIAccessibilityTraitAllowsDirectInteraction;
         _hint=[UILabel new];_hint.numberOfLines=0;_hint.textAlignment=NSTextAlignmentCenter;_hint.adjustsFontForContentSizeCategory=YES;
         _hint.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];_hint.textColor=[UIColor colorWithWhite:1 alpha:.55];
-        _hint.text=@"Touchpad\nSlide to move · Tap to click\nTwo fingers: scroll · Two-finger tap: right-click\nHold, then slide: drag";
+        _hint.text=@"触控板\n滑动移动 · 轻点单击\n双指：滚动 · 双指轻点：右键\n按住后滑动：拖动";
         _hint.isAccessibilityElement=NO;[self addSubview:_hint];
     }return self;
 }
@@ -260,13 +260,13 @@ static const NSInteger LRDockPortraitOnlyTag=7803;   // DeX, Settings, More, Pow
 - (instancetype)init {
     if((self=[super initWithFrame:CGRectZero])){
         _zoom=1;_inputObservers=[NSMutableArray new];self.clipsToBounds=YES;_pressedKeys=[NSMutableDictionary new];self.backgroundColor=UIColor.blackColor;_image=[UIImageView new];_image.contentMode=UIViewContentModeScaleAspectFit;_image.layer.magnificationFilter=kCAFilterNearest;
-        [self addSubview:_image];_cursor=[LRCursorOverlay new];[self.layer addSublayer:_cursor.layer];self.accessibilityIdentifier=@"Linux GUI surface";self.isAccessibilityElement=YES;self.accessibilityLabel=@"Linux GUI display";
+        [self addSubview:_image];_cursor=[LRCursorOverlay new];[self.layer addSublayer:_cursor.layer];self.accessibilityIdentifier=@"Linux 图形界面";self.isAccessibilityElement=YES;self.accessibilityLabel=@"Linux 图形显示";
         _touchpadHint=[UILabel new];_touchpadHint.hidden=YES;_touchpadHint.numberOfLines=0;_touchpadHint.textAlignment=NSTextAlignmentCenter;_touchpadHint.textColor=[UIColor.whiteColor colorWithAlphaComponent:.85];_touchpadHint.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
-        _touchpadHint.text=@"External Desktop Touchpad\nSlide: move · Tap: click · Hold and slide: drag\nTwo fingers: scroll or tap to right-click\nTap the keyboard button to type.";
+        _touchpadHint.text=@"外接触控板\n滑动：移动 · 轻点：单击 · 按住滑动：拖动\n双指：滚动或轻点右键\n轻点键盘按钮输入文字。";
         [self addSubview:_touchpadHint];
         _touchpadHelp=[UIButton buttonWithType:UIButtonTypeSystem];_touchpadHelp.hidden=YES;
         [_touchpadHelp setImage:[UIImage systemImageNamed:@"questionmark.circle"] forState:UIControlStateNormal];
-        _touchpadHelp.tintColor=[UIColor colorWithWhite:1 alpha:.45];_touchpadHelp.accessibilityLabel=@"Show touchpad help";
+        _touchpadHelp.tintColor=[UIColor colorWithWhite:1 alpha:.45];_touchpadHelp.accessibilityLabel=@"显示触控板帮助";
         [_touchpadHelp addTarget:self action:@selector(showTouchpadHelp) forControlEvents:UIControlEventTouchUpInside];
         [self addSubview:_touchpadHelp];
         [self configurePresentation];
@@ -396,7 +396,7 @@ static const NSInteger LRDockPortraitOnlyTag=7803;   // DeX, Settings, More, Pow
     if(enabled){[_metal clearFrame];_image.image=nil;[self bringSubviewToFront:_touchpadHint];[self bringSubviewToFront:_touchpadHelp];[self showHint:_touchpadHint];}
     else if(_latestPixels)[self presentPixels:_latestPixels width:_pixelWidth height:_pixelHeight];
     [self setNeedsLayout];
-    self.accessibilityLabel=enabled?@"External desktop touchpad":@"Linux GUI display";
+    self.accessibilityLabel=enabled?@"外接触控板":@"Linux 图形显示";
     [self refreshPointerMode];
 }
 - (void)updateCursor{
@@ -582,7 +582,7 @@ static const NSInteger LRDockPortraitOnlyTag=7803;   // DeX, Settings, More, Pow
 - (void)setSoftwareKeyboardRequested:(BOOL)requested{
     _softwareKeyboardRequested=requested;
     [_keyboardButton setImage:[UIImage systemImageNamed:requested?@"keyboard.chevron.compact.down":@"keyboard"] forState:UIControlStateNormal];
-    _keyboardButton.accessibilityLabel=requested?@"Hide Keyboard":@"Keyboard";
+    _keyboardButton.accessibilityLabel=requested?@"隐藏键盘":@"Keyboard";
     [_dockKeyboardButton setImage:[UIImage systemImageNamed:requested?@"keyboard.chevron.compact.down":@"keyboard" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:21 weight:UIImageSymbolWeightSemibold]] forState:UIControlStateNormal];
     if(self.isFirstResponder)[self reloadInputViews];
 }
@@ -1040,7 +1040,7 @@ static id<LRCursorDisplay> LRExternalCursorDisplay(void){return LRCurrentExterna
     _cursor=[LRCursorOverlay new];[self.view.layer addSublayer:_cursor.layer];
     _placeholder=[UILabel new];_placeholder.numberOfLines=0;_placeholder.textAlignment=NSTextAlignmentCenter;_placeholder.textColor=UIColor.lightGrayColor;
     _placeholder.font=[UIFont systemFontOfSize:28 weight:UIFontWeightMedium];
-    _placeholder.text=@"LinuxRunner\n\nOpen the Linux desktop on your iPhone or iPad to show it on this display.";
+    _placeholder.text=@"LinuxRunner\n\n在 iPhone 或 iPad 上打开 Linux 桌面，即可在此显示器上显示。";
     [self.view addSubview:_placeholder];
 
 }
@@ -1098,7 +1098,7 @@ static id<LRCursorDisplay> LRExternalCursorDisplay(void){return LRCurrentExterna
 }
 - (void)showPlaceholder{
     _frameGeneration++;_frameScheduled=NO;_pendingPixels=nil;_pendingDamage=(LRFrameDamage){0};_lastPresentationTime=0;
-    _placeholder.text=LRExternalOutputEnabled()?@"LinuxRunner\n\nOpen a Linux desktop to show it on this display.":@"LinuxRunner\n\nExternal Desktop Output is off. Enable it in Settings › Devices.";
+    _placeholder.text=LRExternalOutputEnabled()?@"LinuxRunner\n\n打开 Linux 桌面即可在此显示器上显示。":@"LinuxRunner\n\n外接桌面输出已关闭。请在“设置 › 设备”中启用。";
     _placeholder.hidden=NO;_image.hidden=YES;_image.image=nil;_pixelWidth=_pixelHeight=0;[_metal clearFrame];_cursor.layer.hidden=YES;
 }
 @end
@@ -1157,7 +1157,7 @@ API_AVAILABLE(ios(27.0))
 @implementation LRExternalAccessoryOwner
 - (instancetype)initWithController:(UIViewController *)controller {
     if((self=[super init])) {
-        UISceneConfiguration *configuration=[[UISceneConfiguration alloc]initWithName:@"Linux Desktop" sessionRole:UIWindowSceneSessionRoleExternalDisplayNonInteractive];
+        UISceneConfiguration *configuration=[[UISceneConfiguration alloc]initWithName:@"Linux 桌面" sessionRole:UIWindowSceneSessionRoleExternalDisplayNonInteractive];
         configuration.delegateClass=LRExternalDisplaySceneDelegate.class;
         _registration=[controller registerSceneAccessory:[UISceneAccessory externalNonInteractiveSceneAccessoryWithConfiguration:configuration]];
         _registration.enabled=LRExternalOutputEnabled();
@@ -1240,25 +1240,25 @@ static NSString *DesktopDegradedNotice(NSString *state);
     [self updateStorageActivity];
 }
 - (void)viewDidLoad{
-    [super viewDidLoad];if(_desktopMode){[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(externalDisplayChanged:) name:LRExternalDisplayChangedNotification object:nil];[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(externalDisplayChanged:) name:NSUserDefaultsDidChangeNotification object:nil];}[LRRuntimeBridge desktopTrace:@"02 view" result:@"start" detail:[NSString stringWithFormat:@"viewDidLoad controller=%@",_desktopMode?@"desktop":_launchConfiguration?@"application":@"gui-test"]];self.view.backgroundColor=UIColor.systemBackgroundColor;self.title=[LRRuntimeBridge activeEnvironmentIsKali]?@"Kali Applications":[LRRuntimeBridge activeEnvironmentIsUbuntu]?@"Ubuntu Applications":[LRRuntimeBridge activeEnvironmentIsDebian]?@"Debian Applications":[LRRuntimeBridge activeEnvironmentIsArch]?@"Arch Applications":[LRRuntimeBridge activeEnvironmentIsFedora]?@"Fedora Applications":@"Alpine Applications";_frameLock=[NSLock new];_compactControls=[NSMutableArray new];if(_desktopMode)self.title=@"LinuxRunner Desktop";
+    [super viewDidLoad];if(_desktopMode){[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(externalDisplayChanged:) name:LRExternalDisplayChangedNotification object:nil];[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(externalDisplayChanged:) name:NSUserDefaultsDidChangeNotification object:nil];}[LRRuntimeBridge desktopTrace:@"02 view" result:@"start" detail:[NSString stringWithFormat:@"viewDidLoad controller=%@",_desktopMode?@"desktop":_launchConfiguration?@"application":@"gui-test"]];self.view.backgroundColor=UIColor.systemBackgroundColor;self.title=[LRRuntimeBridge activeEnvironmentIsKali]?@"Kali 应用":[LRRuntimeBridge activeEnvironmentIsUbuntu]?@"Ubuntu 应用":[LRRuntimeBridge activeEnvironmentIsDebian]?@"Debian 应用":[LRRuntimeBridge activeEnvironmentIsArch]?@"Arch 应用":[LRRuntimeBridge activeEnvironmentIsFedora]?@"Fedora 应用":@"Alpine 应用";_frameLock=[NSLock new];_compactControls=[NSMutableArray new];if(_desktopMode)self.title=@"LinuxRunner Desktop";
     self.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"Done" style:UIBarButtonItemStyleDone target:self action:@selector(done)];
 #if TARGET_OS_SIMULATOR
     // Simulator workflow driver (ManagerView): taps Done on the visible screen.
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(simulatorClose) name:@"LRSimulatorClose" object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(simulatorRetry) name:@"LRSimulatorRetry" object:nil];
 #endif
-    UIBarButtonItem *logs=[[UIBarButtonItem alloc] initWithTitle:@"GUI Logs" style:UIBarButtonItemStylePlain target:self action:@selector(logs)];
+    UIBarButtonItem *logs=[[UIBarButtonItem alloc] initWithTitle:@"GUI 日志" style:UIBarButtonItemStylePlain target:self action:@selector(logs)];
     UIBarButtonItem *profiles=[[UIBarButtonItem alloc] initWithTitle:@"Profiles" style:UIBarButtonItemStylePlain target:self action:@selector(savedProfiles:)];
     if(_desktopMode){self.navigationItem.leftBarButtonItem=nil;self.navigationItem.rightBarButtonItems=nil;self.navigationItem.titleView=nil;[self installDesktopToolbar];}
     else self.navigationItem.rightBarButtonItems=@[logs,profiles];
     _stack=[UIStackView new];_stack.axis=UILayoutConstraintAxisVertical;_stack.spacing=10;_stack.translatesAutoresizingMaskIntoConstraints=NO;[self.view addSubview:_stack];
     [NSLayoutConstraint activateConstraints:@[[_stack.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:8],[_stack.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:12],[_stack.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-12],[_stack.bottomAnchor constraintEqualToAnchor:self.view.keyboardLayoutGuide.topAnchor constant:-8]]];
     UIStackView *actions=[UIStackView new];actions.spacing=12;actions.distribution=UIStackViewDistributionFillEqually;
-    for(NSArray *item in @[@[@"Install GUI Support",@"install"],@[@"Run X11 Test",@"runTest"],@[@"Run xterm",@"runXterm"]]){UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setTitle:item[0] forState:UIControlStateNormal];b.titleLabel.font=[UIFont systemFontOfSize:13];b.accessibilityIdentifier=item[0];[b addTarget:self action:NSSelectorFromString(item[1]) forControlEvents:UIControlEventTouchUpInside];[actions addArrangedSubview:b];}
+    for(NSArray *item in @[@[@"安装 GUI 支持",@"install"],@[@"运行 X11 测试",@"runTest"],@[@"运行 xterm",@"runXterm"]]){UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setTitle:item[0] forState:UIControlStateNormal];b.titleLabel.font=[UIFont systemFontOfSize:13];b.accessibilityIdentifier=item[0];[b addTarget:self action:NSSelectorFromString(item[1]) forControlEvents:UIControlEventTouchUpInside];[actions addArrangedSubview:b];}
     [_stack addArrangedSubview:actions];
-    UIButton *clock=[UIButton buttonWithType:UIButtonTypeSystem];[clock setTitle:@"Run xclock" forState:UIControlStateNormal];[clock addTarget:self action:@selector(runXclock) forControlEvents:UIControlEventTouchUpInside];clock.accessibilityIdentifier=@"Run xclock";[_stack addArrangedSubview:clock];
+    UIButton *clock=[UIButton buttonWithType:UIButtonTypeSystem];[clock setTitle:@"运行 xclock" forState:UIControlStateNormal];[clock addTarget:self action:@selector(runXclock) forControlEvents:UIControlEventTouchUpInside];clock.accessibilityIdentifier=@"运行 xclock";[_stack addArrangedSubview:clock];
     UIStackView *apps=[UIStackView new];apps.distribution=UIStackViewDistributionFillEqually;
-    for(NSArray *item in @[@[@"Install Qt Support",@"installQt"],@[@"Run Qt Test",@"runQt"],@[@"Run App…",@"configureApp"],@[@"GPU Bridge Test",@"runGPUBridge"],@[@"Metal Gears",@"runGPUGears"],@[@"GLES2 Gears",@"runGPUGears2"],@[@"GLES2 Textures",@"runGPUTextures"],@[@"GLES2 Targets",@"runGPUTargets"],@[@"GLX Metal Check",@"runGLXMetalCheck"],@[@"GLX Metal App",@"runGLXMetalApp"]]){UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setTitle:item[0] forState:UIControlStateNormal];b.titleLabel.font=[UIFont systemFontOfSize:13];b.accessibilityIdentifier=item[0];[b addTarget:self action:NSSelectorFromString(item[1]) forControlEvents:UIControlEventTouchUpInside];[apps addArrangedSubview:b];}
+    for(NSArray *item in @[@[@"安装 Qt 支持",@"installQt"],@[@"Run Qt Test",@"runQt"],@[@"Run App…",@"configureApp"],@[@"GPU Bridge Test",@"runGPUBridge"],@[@"Metal Gears",@"runGPUGears"],@[@"GLES2 Gears",@"runGPUGears2"],@[@"GLES2 Textures",@"runGPUTextures"],@[@"GLES2 Targets",@"runGPUTargets"],@[@"GLX Metal Check",@"runGLXMetalCheck"],@[@"GLX Metal App",@"runGLXMetalApp"]]){UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setTitle:item[0] forState:UIControlStateNormal];b.titleLabel.font=[UIFont systemFontOfSize:13];b.accessibilityIdentifier=item[0];[b addTarget:self action:NSSelectorFromString(item[1]) forControlEvents:UIControlEventTouchUpInside];[apps addArrangedSubview:b];}
     [_stack addArrangedSubview:apps];
     UIStackView *mesaActions=[UIStackView new];mesaActions.distribution=UIStackViewDistributionFillEqually;mesaActions.spacing=8;
     for(NSArray *item in @[@[@"Mesa GL Check",@"runMesaGLCheck"],@[@"Hybrid Check",@"runMesaMetalCheck"]]){UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setTitle:item[0] forState:UIControlStateNormal];b.titleLabel.font=[UIFont systemFontOfSize:14];b.accessibilityIdentifier=item[0];[b addTarget:self action:NSSelectorFromString(item[1]) forControlEvents:UIControlEventTouchUpInside];[mesaActions addArrangedSubview:b];}
@@ -1298,7 +1298,7 @@ static NSString *DesktopDegradedNotice(NSString *state);
     UIStackView *capturePolicy=[UIStackView new];UILabel *captureHint=[UILabel new];captureHint.text=@"X11 shared images (experimental, next session)";captureHint.font=[UIFont systemFontOfSize:11];captureHint.numberOfLines=2;
     [capturePolicy addArrangedSubview:captureHint];[capturePolicy addArrangedSubview:sharedImages];[_stack addArrangedSubview:capturePolicy];[_compactControls addObject:capturePolicy];
     if(_desktopMode){
-        _immersiveButton=[UIButton buttonWithType:UIButtonTypeSystem];[_immersiveButton setImage:[UIImage systemImageNamed:@"arrow.down.right.and.arrow.up.left"] forState:UIControlStateNormal];_immersiveButton.accessibilityLabel=@"Show Desktop Controls";_immersiveButton.backgroundColor=[UIColor colorWithWhite:.1 alpha:.8];_immersiveButton.layer.cornerRadius=16;_immersiveButton.translatesAutoresizingMaskIntoConstraints=NO;_immersiveButton.hidden=YES;[_immersiveButton addTarget:self action:@selector(toggleImmersive) forControlEvents:UIControlEventTouchUpInside];[self.view addSubview:_immersiveButton];[NSLayoutConstraint activateConstraints:@[[_immersiveButton.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:4],[_immersiveButton.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-8],[_immersiveButton.widthAnchor constraintEqualToConstant:32],[_immersiveButton.heightAnchor constraintEqualToConstant:32]]];
+        _immersiveButton=[UIButton buttonWithType:UIButtonTypeSystem];[_immersiveButton setImage:[UIImage systemImageNamed:@"arrow.down.right.and.arrow.up.left"] forState:UIControlStateNormal];_immersiveButton.accessibilityLabel=@"显示桌面控制项";_immersiveButton.backgroundColor=[UIColor colorWithWhite:.1 alpha:.8];_immersiveButton.layer.cornerRadius=16;_immersiveButton.translatesAutoresizingMaskIntoConstraints=NO;_immersiveButton.hidden=YES;[_immersiveButton addTarget:self action:@selector(toggleImmersive) forControlEvents:UIControlEventTouchUpInside];[self.view addSubview:_immersiveButton];[NSLayoutConstraint activateConstraints:@[[_immersiveButton.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:4],[_immersiveButton.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-8],[_immersiveButton.widthAnchor constraintEqualToConstant:32],[_immersiveButton.heightAnchor constraintEqualToConstant:32]]];
         _inputToolbar.hidden=YES;[self installKeyboardControls];
         for(UIView *v in _launchControls)v.hidden=YES;for(UIView*v in _compactControls)v.hidden=YES;_status.text=@"Open Desktop starts a real Linux window manager. The first start in an environment installs desktop support automatically (network required).";}
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(background) name:UIApplicationWillResignActiveNotification object:nil];
@@ -1328,7 +1328,7 @@ static NSString *DesktopDegradedNotice(NSString *state);
                         NSString *componentLog=[NSString stringWithContentsOfURL:[self.sessionURL URLByAppendingPathComponent:logName] encoding:NSUTF8StringEncoding error:nil];NSString *errorLine=nil;
                         for(NSString *line in [componentLog componentsSeparatedByString:@"\n"])if([line containsString:@"ERROR"]||[line containsString:@"Bail out"]||[line containsString:@"rror:"])errorLine=line;
                         if(errorLine)cause=[NSString stringWithFormat:@"%@\n%@",component,[errorLine substringToIndex:MIN(errorLine.length,(NSUInteger)300)]];}}
-                [self desktopStartFailed:@"The desktop stopped" detail:[NSString stringWithFormat:@"%@\n\nError: %@. Tap Retry to start it again, or Details for the logs.",cause,errorCode]];
+                [self desktopStartFailed:@"桌面已停止" detail:[NSString stringWithFormat:@"%@\n\n错误：%@。轻点“重试”再次启动，或轻点“详情”查看日志。",cause,errorCode]];
             }
         }}}];
 }
@@ -1402,16 +1402,16 @@ static NSString *DesktopDegradedNotice(NSString *state);
 }
 - (void)beginDesktopCheck{
     if(_startState==LRStartChecking||_startState==LRStartRepairing)return;
-    NSError *error=nil;_supportURL=PrepareSupport(&error);if(!_supportURL){[self desktopStartFailed:@"Desktop files could not be prepared" detail:error.localizedDescription];return;}
+    NSError *error=nil;_supportURL=PrepareSupport(&error);if(!_supportURL){[self desktopStartFailed:@"无法准备桌面文件" detail:error.localizedDescription];return;}
     _startState=LRStartChecking;[self desktopStartLog:@"stage=check"];[LRRuntimeBridge desktopTrace:@"06 packages" result:@"start" detail:@"desktop-profile.sh check"];
     [NSFileManager.defaultManager removeItemAtURL:[_supportURL URLByAppendingPathComponent:@"profile-check.result"] error:nil];
-    [self showStartStage:@"Checking the Linux desktop" detail:@"Making sure the display, window manager and helpers are installed." busy:YES];
+    [self showStartStage:@"正在检查 Linux 桌面" detail:@"正在确认显示、窗口管理器和辅助组件已安装。" busy:YES];
     [self runProfile:@[@"check"]];
 }
 - (void)beginDesktopRepair:(NSString *)missing{
-    if(_repairAttempted){[self desktopStartFailed:@"Desktop components are still missing" detail:[NSString stringWithFormat:@"Missing after installation: %@. Check the network and tap Retry; Details shows the installer log.",missing]];return;}
+    if(_repairAttempted){[self desktopStartFailed:@"桌面组件仍然缺失" detail:[NSString stringWithFormat:@"安装后仍缺少：%@。请检查网络并轻点“重试”；“详情”会显示安装日志。",missing]];return;}
     _repairAttempted=YES;_startState=LRStartRepairing;[self desktopStartLog:[@"stage=repair missing=" stringByAppendingString:missing]];[LRRuntimeBridge desktopTrace:@"repair" result:@"start" detail:[@"missing=" stringByAppendingString:missing]];
-    [self showStartStage:@"Installing desktop components" detail:@"First start in this environment, or components were missing. This needs the network once and can take several minutes. Keep LinuxRunner open." busy:YES];
+    [self showStartStage:@"正在安装桌面组件" detail:@"这是此环境的首次启动，或组件缺失。需要联网一次，可能需要几分钟。请保持 LinuxRunner 打开。" busy:YES];
     // Setup, account tools, Plasma and Open Desktop share one native runner.
     // A second view cannot clear another operation's result or start a duplicate.
     __weak typeof(self) weak=self;
@@ -1419,7 +1419,7 @@ static NSString *DesktopDegradedNotice(NSString *state);
         typeof(self) self=weak;if(self)self->_startTitle.text=stage;
     } completion:^(NSError *error){
         typeof(self) self=weak;if(!self)return;
-        if(error){[self desktopStartFailed:@"Desktop installation could not finish" detail:error.localizedDescription];return;}
+        if(error){[self desktopStartFailed:@"桌面安装未能完成" detail:error.localizedDescription];return;}
         self->_profileReady=YES;self->_startState=LRStartIdle;[self run:@"desktop"];
     }];
 }
@@ -1448,18 +1448,18 @@ static NSString *DesktopDegradedNotice(NSString *state);
     }
     if(!detail.length)detail=[self latestProfileLine:@"PROFILE: result=FAIL reason="]?:@"see Details";
     NSDictionary *messages=@{
-        @"PACKAGE_MANAGER_BUSY":@[@"Another package installation is still running",@"LinuxRunner waits for it and does not interrupt it. Tap Retry to keep waiting."],
-        @"PACKAGE_MANAGER_STUCK":@[@"Debian setup is not progressing",@"The first-start configuration has made no progress for 15 minutes. Details shows the package and process; keep LinuxRunner open and tap Retry."],
-        @"PACKAGE_DATABASE_RECOVERY_REQUIRED":@[@"Debian's package setup needs to finish",@"An earlier installation was interrupted. Tap Retry to let it complete."],
-        @"TLS_CERTIFICATE_ERROR":@[@"Could not verify the Debian server certificate",@"Certificate checking stays on. Tap Retry; if it repeats, check the date and time in iOS Settings."],
-        @"NETWORK_UNAVAILABLE":@[@"No connection to the Debian servers",@"Check Wi-Fi or mobile data, then tap Retry."],
-        @"INSUFFICIENT_STORAGE":@[@"Not enough storage",@"Free some space on the iPhone, then tap Retry."],
-        @"PACKAGE_NOT_FOUND":@[@"A desktop package is not available",@"The Debian servers did not offer a required package. Tap Retry later."],
-        @"DEPENDENCY_CONFLICT":@[@"Package dependencies conflict",@"Details shows which packages; this environment may have been changed manually."],
-        @"REPOSITORY_METADATA_ERROR":@[@"Debian package lists could not be read",@"Tap Retry; if it repeats, the Debian servers may be updating."],
-        @"FILESYSTEM_ERROR":@[@"Files could not be written in Linux",@"Details shows the path; check free storage and tap Retry."],
+        @"PACKAGE_MANAGER_BUSY":@[@"另一个软件包安装仍在进行",@"LinuxRunner 会等待它，不会中断。轻点“重试”继续等待。"],
+        @"PACKAGE_MANAGER_STUCK":@[@"Debian 设置没有进展",@"首次启动配置已 15 分钟没有进展。“详情”会显示相关软件包和进程；请保持 LinuxRunner 打开并轻点“重试”。"],
+        @"PACKAGE_DATABASE_RECOVERY_REQUIRED":@[@"Debian 的软件包设置需要完成",@"之前的安装被中断。轻点“重试”让它完成。"],
+        @"TLS_CERTIFICATE_ERROR":@[@"无法验证 Debian 服务器证书",@"证书检查会保持开启。请轻点“重试”；如果反复出现，请检查 iOS 设置中的日期和时间。"],
+        @"NETWORK_UNAVAILABLE":@[@"无法连接 Debian 服务器",@"请检查 Wi-Fi 或移动数据，然后轻点“重试”。"],
+        @"INSUFFICIENT_STORAGE":@[@"存储空间不足",@"请在 iPhone 上释放一些空间，然后轻点“重试”。"],
+        @"PACKAGE_NOT_FOUND":@[@"某个桌面软件包不可用",@"Debian 服务器未提供所需的软件包。请稍后轻点“重试”。"],
+        @"DEPENDENCY_CONFLICT":@[@"软件包依赖冲突",@"“详情”会显示相关软件包；此环境可能被手动修改过。"],
+        @"REPOSITORY_METADATA_ERROR":@[@"无法读取 Debian 软件包列表",@"请轻点“重试”；如果反复出现，Debian 服务器可能正在更新。"],
+        @"FILESYSTEM_ERROR":@[@"无法在 Linux 中写入文件",@"“详情”会显示路径；请检查可用空间并轻点“重试”。"],
     };
-    NSArray *message=messages[category]?:@[@"Installing desktop components failed",@"Tap Retry; Details shows the installer log."];
+    NSArray *message=messages[category]?:@[@"安装桌面组件失败",@"请轻点“重试”；“详情”会显示安装日志。"];
     return @[message[0],[NSString stringWithFormat:@"%@\n\n%@\nError: %@",message[1],detail,category]];
 }
 - (void)profileTick{
@@ -1474,12 +1474,12 @@ static NSString *DesktopDegradedNotice(NSString *state);
             // (the repair continues without it if the network is unavailable).
             NSURL *soundMarker=[_supportURL URLByAppendingPathComponent:@"sound-repair-attempted"];
             if([first isEqual:@"ready"]&&[result containsString:@"optional-missing="]&&[result containsString:@"audio"]&&![NSFileManager.defaultManager fileExistsAtPath:soundMarker.path]&&!_repairAttempted){
-                [[NSData data] writeToURL:soundMarker atomically:YES];[self beginDesktopRepair:@"audio (optional)"];[self showStartStage:@"Adding sound support" detail:@"One time, so Linux programs can play sound. The desktop starts afterwards even without network." busy:YES];return;}
+                [[NSData data] writeToURL:soundMarker atomically:YES];[self beginDesktopRepair:@"音频（可选）"];[self showStartStage:@"正在添加声音支持" detail:@"只需一次，让 Linux 程序可以播放声音。之后即使没有网络也能启动桌面。" busy:YES];return;}
             if([first isEqual:@"ready"]){_profileReady=YES;_startState=LRStartIdle;[self run:@"desktop"];}
             else [self beginDesktopRepair:[first hasPrefix:@"missing="]?[first substringFromIndex:8]:first];
             return;
         }
-        if((ended&&age>5)||age>180){[_profileTimer invalidate];_profileTimer=nil;[LRRuntimeBridge desktopTrace:@"06 packages" result:@"fail" detail:[NSString stringWithFormat:@"check ended without a result after %.0fs (process ended=%d)",age,ended]];_profileTerminal=nil;[self desktopStartFailed:@"Could not check the Linux desktop" detail:@"The check inside Linux did not finish. Tap Retry; if it repeats, Details shows the startup log."];}
+        if((ended&&age>5)||age>180){[_profileTimer invalidate];_profileTimer=nil;[LRRuntimeBridge desktopTrace:@"06 packages" result:@"fail" detail:[NSString stringWithFormat:@"check ended without a result after %.0fs (process ended=%d)",age,ended]];_profileTerminal=nil;[self desktopStartFailed:@"无法检查 Linux 桌面" detail:@"Linux 内的检查未完成。请轻点“重试”；如果反复出现，“详情”会显示启动日志。"];}
         return;
     }
     if(_startState==LRStartRepairing){
@@ -1498,7 +1498,7 @@ static NSString *DesktopDegradedNotice(NSString *state);
         if((ended&&age>5)||age>3600){[_profileTimer invalidate];_profileTimer=nil;_profileTerminal=nil;
             [LRRuntimeBridge desktopTrace:@"repair" result:@"fail" detail:[NSString stringWithFormat:@"installer ended without a result after %.0fs",age]];
             NSString *lock=[[NSString stringWithContentsOfURL:[_supportURL URLByAppendingPathComponent:@"desktop-profile.sh.log"] encoding:NSUTF8StringEncoding error:nil] containsString:@"PACKAGE_LOCK"]?@" Another package operation was running.":@"";
-            [self desktopStartFailed:@"The installer stopped early" detail:[NSString stringWithFormat:@"It ended without a result.%@ Tap Retry.",lock]];}
+            [self desktopStartFailed:@"安装程序提前停止" detail:[NSString stringWithFormat:@"它未返回结果就结束了。%@ 请轻点“重试”。",lock]];}
     }
 }
 // ---- Open Desktop timeline and report --------------------------------------
@@ -1533,7 +1533,7 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
     NSArray *all=[text componentsSeparatedByString:@"\n"];return [[all subarrayWithRange:NSMakeRange(all.count>lines?all.count-lines:0,MIN(all.count,lines))] componentsJoinedByString:@"\n"];
 }
 - (NSString *)reportControllerState{
-    NSArray *states=@[@"Idle",@"Checking",@"Installing/Repairing",@"Starting session",@"Failed"];
+    NSArray *states=@[@"Idle",@"Checking",@"Installing/Repairing",@"正在启动会话",@"Failed"];
     return [NSString stringWithFormat:@"controller: desktop=%d start-state=%@ profile-ready=%d repair-attempted=%d failure=%@\nsession: pid=%d dir=%@\nviewer: connected=%d frames=%llu bytes=%llu first-update=%d painted=%d\nrenderer: surface=%d metal=%d hidden=%d in-window=%d size=%.0fx%.0f view-in-window=%d\napp-state=%ld",
         _desktopMode,_startState<(NSInteger)states.count?states[_startState]:@"?",_profileReady,_repairAttempted,_startFailure?:@"none",
         _sessionTerminal.sessionPid,_sessionURL.lastPathComponent?:@"none",_client!=nil,_frames,_bytes,_traceFirstUpdate,_desktopPainted,
@@ -1601,22 +1601,22 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
 - (void)sessionTick{
     if(_startState!=LRStartSession){[_profileTimer invalidate];_profileTimer=nil;return;}
     NSString *log=_sessionURL?[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"session.log"] encoding:NSUTF8StringEncoding error:nil]:nil;
-    if([log containsString:@"GUI_SESSION: keyboard="])_startTitle.text=@"Starting the desktop";
+    if([log containsString:@"GUI_SESSION: keyboard="])_startTitle.text=@"正在启动桌面";
     // Plasma's display helper is compiled inside Linux once per update; say so
     // instead of leaving a silent minute-long wait.
     if([log containsString:@"PLASMA_BUILD: building"]&&![log containsString:@"PLASMA_BUILD: compiled"]&&![log containsString:@"PLASMA_SESSION: starting"]){
-        _startTitle.text=@"Preparing Plasma";_startDetail.text=@"One-time setup after an update (about a minute). Later starts take seconds.";}
+        _startTitle.text=@"正在准备 Plasma";_startDetail.text=@"更新后的一次性设置（约一分钟）。之后启动只需几秒。";}
     [self traceSessionLog:log];
     [self updateStartupStatus];
     if(_startState!=LRStartSession)return;
     NSString *state=[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"desktop-state"] encoding:NSUTF8StringEncoding error:nil];
-    if(DesktopDegradedNotice(state)){[self desktopStartFailed:@"Desktop components could not initialize" detail:DesktopDegradedNotice(state)];return;}
-    if(_sessionTerminal.sessionPid<=0||[NSFileManager.defaultManager fileExistsAtPath:[_sessionURL URLByAppendingPathComponent:@"stop"].path]){[self desktopStartFailed:@"The desktop session stopped" detail:@"Details contains the component startup logs. Existing Linux files are preserved."];return;}
+    if(DesktopDegradedNotice(state)){[self desktopStartFailed:@"桌面组件无法初始化" detail:DesktopDegradedNotice(state)];return;}
+    if(_sessionTerminal.sessionPid<=0||[NSFileManager.defaultManager fileExistsAtPath:[_sessionURL URLByAppendingPathComponent:@"stop"].path]){[self desktopStartFailed:@"桌面会话已停止" detail:@"“详情”中包含组件启动日志。现有 Linux 文件会保留。"];return;}
     if(-[_profileStarted timeIntervalSinceNow]>240){[_profileTimer invalidate];_profileTimer=nil;
         if(_desktopPainted){
-            [self desktopStartFailed:@"The desktop did not finish starting" detail:@"The Linux display connected, but the window manager, panel and desktop surface did not all become ready within 4 minutes.\n\nError: DESKTOP_COMPONENT_INITIALIZATION_ERROR. Details shows the session log."];
+            [self desktopStartFailed:@"桌面未能完成启动" detail:@"Linux 显示已连接，但窗口管理器、面板和桌面表面未能在 4 分钟内全部就绪。\n\n错误：DESKTOP_COMPONENT_INITIALIZATION_ERROR。“详情”会显示会话日志。"];
         }else{
-            [self desktopStartFailed:@"The display did not appear" detail:@"Linux started the desktop session, but no picture arrived within 4 minutes.\n\nError: DISPLAY_INITIALIZATION_ERROR. Tap Retry; Details shows the session log."];
+            [self desktopStartFailed:@"显示未出现" detail:@"Linux 已启动桌面会话，但 4 分钟内没有画面。\n\n错误：DISPLAY_INITIALIZATION_ERROR。请轻点“重试”；“详情”会显示会话日志。"];
         }}
 }
 - (void)desktopStartFailed:(NSString *)title detail:(NSString *)detail{
@@ -1626,15 +1626,15 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
 }
 - (void)retryDesktopStart{[LRRuntimeBridge desktopTraceBegin:@"retry"];_startState=LRStartIdle;_repairAttempted=NO;_profileReady=NO;[self hideStartPanel];[self run:@"desktop"];}
 - (void)desktopStartDetails{
-    NSMutableString *text=[NSMutableString stringWithFormat:@"%@\n",_startFailure?:@"Desktop startup"];
+    NSMutableString *text=[NSMutableString stringWithFormat:@"%@\n",_startFailure?:@"桌面启动"];
     for(NSString *name in @[@"profile-check.result",@"desktop-profile.sh.log"]){NSString *body=[self supportText:name];if(body.length)[text appendFormat:@"\n== %@\n%@\n",name,body.length>6000?[body substringFromIndex:body.length-6000]:body];}
     NSString *session=_sessionURL?[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"session.log"] encoding:NSUTF8StringEncoding error:nil]:nil;
     if(session.length)[text appendFormat:@"\n== session.log\n%@\n",session.length>6000?[session substringFromIndex:session.length-6000]:session];
-    UIViewController *vc=[UIViewController new];vc.title=@"Desktop Startup Details";UITextView *view=[UITextView new];view.editable=NO;view.font=[UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightRegular];view.text=text;vc.view=view;
+    UIViewController *vc=[UIViewController new];vc.title=@"桌面启动详情";UITextView *view=[UITextView new];view.editable=NO;view.font=[UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightRegular];view.text=text;vc.view=view;
     vc.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone primaryAction:[UIAction actionWithHandler:^(UIAction *a){[vc dismissViewControllerAnimated:YES completion:nil];}]];
     __weak UIViewController *weakVC=vc;
-    vc.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"Share Report" style:UIBarButtonItemStylePlain target:nil action:nil];
-    vc.navigationItem.leftBarButtonItem.primaryAction=[UIAction actionWithTitle:@"Share Report" image:nil identifier:nil handler:^(UIAction *a){
+    vc.navigationItem.leftBarButtonItem=[[UIBarButtonItem alloc] initWithTitle:@"分享报告" style:UIBarButtonItemStylePlain target:nil action:nil];
+    vc.navigationItem.leftBarButtonItem.primaryAction=[UIAction actionWithTitle:@"分享报告" image:nil identifier:nil handler:^(UIAction *a){
         [LRRuntimeBridge exportDesktopReport:^(NSURL *url){UIViewController *host=weakVC;if(!url||!host)return;
             UIActivityViewController *share=[[UIActivityViewController alloc] initWithActivityItems:@[url] applicationActivities:nil];
             share.popoverPresentationController.barButtonItem=host.navigationItem.leftBarButtonItem;[host presentViewController:share animated:YES completion:nil];}];}];
@@ -1643,7 +1643,7 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
 - (void)install{[self installScript:@"install.sh"];}
 - (void)installQt{[self installScript:@"install-qt.sh"];}
 - (void)installScript:(NSString *)installer{
-    if(_client||(_desktopMode&&_sessionTerminal.sessionPid>0)){[self message:@"Stop the desktop before installing support. Save open documents first."];return;}
+    if(_client||(_desktopMode&&_sessionTerminal.sessionPid>0)){[self message:@"安装支持前请先停止桌面。请先保存打开的文档。"];return;}
     NSError *error=nil;_supportURL=PrepareSupport(&error);if(!_supportURL){[self message:error.localizedDescription];return;}
     _installStatusURL=[_supportURL URLByAppendingPathComponent:@"install-result"];
     [NSFileManager.defaultManager removeItemAtURL:_installStatusURL error:nil];
@@ -1655,11 +1655,11 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
 }
 - (void)closeInstaller{
     if(_installerTerminal.sessionPid>0){
-        UIAlertController *wait=[UIAlertController alertControllerWithTitle:@"Installation is running" message:@"Keep LinuxRunner in the foreground until installation finishes. Package installation alone does not finish compiling and verifying Browser Support." preferredStyle:UIAlertControllerStyleAlert];
+        UIAlertController *wait=[UIAlertController alertControllerWithTitle:@"正在安装" message:@"请保持 LinuxRunner 在前台直到安装完成。仅安装软件包并未完成浏览器支持的编译和验证。" preferredStyle:UIAlertControllerStyleAlert];
         [wait addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];[_installerTerminal presentViewController:wait animated:YES completion:nil];return;
     }
     NSString *result=[[NSString stringWithContentsOfURL:_installStatusURL encoding:NSUTF8StringEncoding error:nil] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    [self message:[result isEqual:@"0"]?@"Support installation verified. You can launch the Linux applications.":@"Support installation failed or was interrupted. Open GUI Logs for the exact package/compiler failure, then retry installation."];
+    [self message:[result isEqual:@"0"]?@"支持安装已验证。现在可以启动 Linux 应用。":@"支持安装失败或被中断。请打开 GUI 日志查看具体的软件包/编译器错误，然后重试安装。"];
     _installerTerminal=nil;currentTerminalViewController=nil;[self dismissViewControllerAnimated:YES completion:^{if(self.desktopMode&&[result isEqual:@"0"]) [self run:@"desktop"];}];
 }
 - (void)eagerInputChanged:(UISwitch *)control{[NSUserDefaults.standardUserDefaults setBool:control.on forKey:@"LinuxRunnerGUIEagerInput"];}
@@ -1694,31 +1694,31 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
     [self run:@"custom"];
 }
 - (void)runGPUGears {
-    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"Metal Gears currently requires Debian ARM64";return;}
+    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"Metal Gears 目前需要 Debian ARM64";return;}
     NSString *base=@"/home/mobile/Downloads/.linuxrunner/gui";
     self.launchConfiguration=@{@"executable":@"/bin/sh",@"directory":base,@"arguments":@[[base stringByAppendingPathComponent:@"gpu-gears.sh"]],@"environment":@{}};
     [self run:@"custom"];
 }
 - (void)runGPUGears2 {
-    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"GLES2 Gears currently requires Debian ARM64";return;}
+    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"GLES2 Gears 目前需要 Debian ARM64";return;}
     NSString *base=@"/home/mobile/Downloads/.linuxrunner/gui";
     self.launchConfiguration=@{@"executable":@"/bin/sh",@"directory":base,@"arguments":@[[base stringByAppendingPathComponent:@"gpu-gears2.sh"]],@"environment":@{}};
     [self run:@"custom"];
 }
 - (void)runGPUTextures {
-    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"GLES2 texture checks require Debian ARM64";return;}
+    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"GLES2 纹理检查需要 Debian ARM64";return;}
     NSString *base=@"/home/mobile/Downloads/.linuxrunner/gui";
     self.launchConfiguration=@{@"executable":@"/bin/sh",@"directory":base,@"arguments":@[[base stringByAppendingPathComponent:@"gpu-textures-check.sh"]],@"environment":@{}};
     [self run:@"custom"];
 }
 - (void)runGPUTargets {
-    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"GLES2 target checks require Debian ARM64";return;}
+    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"GLES2 目标检查需要 Debian ARM64";return;}
     NSString *base=@"/home/mobile/Downloads/.linuxrunner/gui";
     self.launchConfiguration=@{@"executable":@"/bin/sh",@"directory":base,@"arguments":@[[base stringByAppendingPathComponent:@"gpu-framebuffers-check.sh"]],@"environment":@{}};
     [self run:@"custom"];
 }
 - (void)runGLXMetalScript:(NSString *)script {
-    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"These graphics checks require the Debian ARM64 profile";return;}
+    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){_status.text=@"这些图形检查需要 Debian ARM64 配置";return;}
     NSString *base=@"/home/mobile/Downloads/.linuxrunner/gui";
     self.launchConfiguration=@{@"executable":@"/bin/sh",@"directory":base,@"arguments":@[[base stringByAppendingPathComponent:script]],@"environment":@{@"LINUXRUNNER_GLX":@"software"}};
     [self run:@"custom"];
@@ -1730,7 +1730,7 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
 - (void)runBlenderHybrid { [self runGLXMetalScript:@"blender-hybrid.sh"]; }
 - (void)runMesaMetalCheck { [self runGLXMetalScript:@"gpu-mesa-metal-check.sh"]; }
 - (void)runGPUBridge {
-    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){[self message:@"The experimental GPU demo currently requires Debian ARM64 glibc. Alpine graphics and the existing Metal presenter remain available."];return;}
+    if(![LRRuntimeBridge activeEnvironmentIsDebian]||[LRRuntimeBridge activeEnvironmentIsKali]){[self message:@"实验性 GPU 演示目前需要 Debian ARM64 glibc。Alpine 图形和现有的 Metal 呈现器仍可使用。"];return;}
     NSString *base=@"/home/mobile/Downloads/.linuxrunner/gui";
     self.launchConfiguration=@{@"executable":@"/bin/sh",@"directory":base,@"arguments":@[[base stringByAppendingPathComponent:@"gpu-demo.sh"]],@"environment":@{}};
     [self run:@"custom"];
@@ -1755,14 +1755,14 @@ static NSString *LRTail(NSURL *url,NSUInteger lines){
 static NSString *ShellQuote(NSString *value){return [NSString stringWithFormat:@"'%@'",[value stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"]];}
 - (void)savedProfiles:(UIBarButtonItem *)sender{
     NSArray *profiles=self.environmentProfiles;
-    UIAlertController *menu=[UIAlertController alertControllerWithTitle:@"Saved Linux applications" message:profiles.count?nil:@"Run App… saves named launch configurations." preferredStyle:UIAlertControllerStyleActionSheet];
+    UIAlertController *menu=[UIAlertController alertControllerWithTitle:@"已保存的 Linux 应用" message:profiles.count?nil:@"“运行应用…”会保存带名称的启动配置。" preferredStyle:UIAlertControllerStyleActionSheet];
     for(NSDictionary *p in profiles){[menu addAction:[UIAlertAction actionWithTitle:p[@"name"] style:UIAlertActionStyleDefault handler:^(UIAlertAction*a){self.launchConfiguration=p;[self run:@"custom"];}]];}
     [menu addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     menu.popoverPresentationController.barButtonItem=sender;[self presentViewController:menu animated:YES completion:nil];
 }
 - (void)configureApp{
-    UIAlertController *editor=[UIAlertController alertControllerWithTitle:@"Run Linux GUI application" message:@"Absolute guest paths. Arguments: JSON array. Environment: JSON object. DISPLAY/authentication are managed automatically." preferredStyle:UIAlertControllerStyleAlert];
-    NSArray *labels=@[@"Executable",@"Arguments JSON",@"Working directory",@"Environment JSON",@"Profile name (optional)"];
+    UIAlertController *editor=[UIAlertController alertControllerWithTitle:@"运行 Linux 图形应用" message:@"使用客户机中的绝对路径。参数：JSON 数组。环境变量：JSON 对象。DISPLAY 和认证会自动管理。" preferredStyle:UIAlertControllerStyleAlert];
+    NSArray *labels=@[@"Executable",@"参数 JSON",@"Working directory",@"环境变量 JSON",@"配置名称（可选）"];
     NSArray *defaults=@[@"/usr/bin/xterm",@"[]",@"/root",@"{}",@""];
     for(unsigned i=0;i<5;i++){[editor addTextFieldWithConfigurationHandler:^(UITextField *f){f.placeholder=labels[i];f.accessibilityIdentifier=labels[i];f.text=defaults[i];f.autocorrectionType=UITextAutocorrectionTypeNo;f.autocapitalizationType=UITextAutocapitalizationTypeNone;}];}
     [editor addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
@@ -1776,7 +1776,7 @@ static NSString *ShellQuote(NSString *value){return [NSString stringWithFormat:@
             NSRegularExpression *name=[NSRegularExpression regularExpressionWithPattern:@"^[A-Za-z_][A-Za-z0-9_]*$" options:0 error:nil];
             for(NSString *key in env){if(![env[key] isKindOfClass:NSString.class]||![name firstMatchInString:key options:0 range:NSMakeRange(0,key.length)]||[@[@"DISPLAY",@"XAUTHORITY",@"XDG_RUNTIME_DIR"] containsObject:key]){valid=NO;break;}[values addObject:key];[values addObject:env[key]];}}
         NSUInteger bytes=0;for(NSString *v in values){bytes+=[v lengthOfBytesUsingEncoding:NSUTF8StringEncoding]+1;if([v rangeOfString:[NSString stringWithFormat:@"%C",(unichar)0]].location!=NSNotFound)valid=NO;}
-        if(!valid||bytes>8192){[self message:@"Invalid launch configuration: absolute paths, string arguments/environment, no NUL, total ≤8 KiB. DISPLAY/auth are managed."];return;}
+        if(!valid||bytes>8192){[self message:@"启动配置无效：需使用绝对路径、字符串形式的参数/环境变量、不含 NUL，总长度 ≤8 KiB。DISPLAY 和认证由系统管理。"];return;}
         NSString *name=[fields[4] text];if(!name.length)name=executable.lastPathComponent;if(name.length>80)name=[name substringToIndex:80];
         self.launchConfiguration=@{@"name":name,@"executable":executable,@"directory":directory,@"arguments":args,@"environment":env};
         NSMutableArray *saved=[self.environmentProfiles mutableCopy];
@@ -1821,17 +1821,17 @@ static NSString *LRSessionGraphicsMode(void){
         if(_sessionTerminal.sessionPid>0&&_sessionURL&&![NSFileManager.defaultManager fileExistsAtPath:[_sessionURL URLByAppendingPathComponent:@"stop"].path]){[self updateStartupStatus];return;}
         [self detachViewer]; // ended owned session; never stop unrelated guests
     }
-    if(_client){[self message:@"A display session is already running. Close it first."];return;}
+    if(_client){[self message:@"已有显示会话在运行。请先关闭它。"];return;}
     if(_desktopMode&&_sessionTerminal.sessionPid>0&&_sessionURL&&![NSFileManager.defaultManager fileExistsAtPath:[_sessionURL URLByAppendingPathComponent:@"stop"].path]){[self connectDesktopViewer];return;}
-    if(![LRRuntimeBridge isRunning]){if(_desktopMode)[self desktopStartFailed:@"Linux is not running" detail:[NSString stringWithFormat:@"%@\n\nError: RUNTIME_NOT_RUNNING. Tap Retry once Linux has started.",LRRuntimeBridge.runtimeStatus]];else [self message:LRRuntimeBridge.runtimeStatus];return;}
-    NSError *error=nil;_supportURL=PrepareSupport(&error);if(!_supportURL){if(_desktopMode)[self desktopStartFailed:@"Desktop files could not be prepared" detail:[error.localizedDescription stringByAppendingString:@"\n\nError: FILESYSTEM_ERROR"]];else [self message:error.localizedDescription];return;}
+    if(![LRRuntimeBridge isRunning]){if(_desktopMode)[self desktopStartFailed:@"Linux 未运行" detail:[NSString stringWithFormat:@"%@\n\n错误：RUNTIME_NOT_RUNNING。Linux 启动后请轻点“重试”。",LRRuntimeBridge.runtimeStatus]];else [self message:LRRuntimeBridge.runtimeStatus];return;}
+    NSError *error=nil;_supportURL=PrepareSupport(&error);if(!_supportURL){if(_desktopMode)[self desktopStartFailed:@"无法准备桌面文件" detail:[error.localizedDescription stringByAppendingString:@"\n\nError: FILESYSTEM_ERROR"]];else [self message:error.localizedDescription];return;}
     if(_desktopMode&&(_startState==LRStartChecking||_startState==LRStartRepairing)){[self.view bringSubviewToFront:_startPanel];return;} // already working on it
     if(_desktopMode&&![self profileVerified]){[self beginDesktopCheck];return;}
     if(_desktopMode)[LRRuntimeBridge desktopTrace:@"06 packages" result:@"ok" detail:_profileReady?@"verified in this app run":@"verified earlier (profile-check.result newer than the support files)"];
-    if(_desktopMode){_startState=LRStartSession;[self showStartStage:@"Starting the display" detail:@"Starting the display and window manager." busy:YES];[self desktopStartLog:@"stage=session"];
+    if(_desktopMode){_startState=LRStartSession;[self showStartStage:@"正在启动显示" detail:@"正在启动显示和窗口管理器。" busy:YES];[self desktopStartLog:@"stage=session"];
         [_profileTimer invalidate];_profileStarted=NSDate.date;__weak typeof(self) weak=self;
         _profileTimer=[NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer){typeof(self) self=weak;if(!self){[timer invalidate];return;}[self sessionTick];}];}
-    if([mode isEqual:@"custom"]&& !_launchConfiguration){[self message:@"Choose an application first."];return;}
+    if([mode isEqual:@"custom"]&& !_launchConfiguration){[self message:@"请先选择一个应用。"];return;}
     // Debian's installed Mesa renderer needs the server extension even when
     // the final framebuffer uses Metal. Keep an explicit diagnostic opt-out.
     // Arch's Mesa GLX clients need the same server extension as Debian.
@@ -1842,12 +1842,12 @@ static NSString *LRSessionGraphicsMode(void){
     if(![@[@"off",@"software"] containsObject:glxMode]){[self message:@"LINUXRUNNER_GLX must be off or software. Software GLX is Mesa rendering, not Metal acceleration."];return;}
     NSString *session=[@"session-" stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString];_sessionURL=[_supportURL URLByAppendingPathComponent:session isDirectory:YES];
     if(![NSFileManager.defaultManager createDirectoryAtURL:_sessionURL withIntermediateDirectories:NO attributes:@{NSFilePosixPermissions:@0700} error:&error]){[self message:error.localizedDescription];return;}
-    uint8_t random[24];if(SecRandomCopyBytes(kSecRandomDefault,sizeof random,random)!=errSecSuccess){[self message:@"Cannot generate display authentication."];return;}
+    uint8_t random[24];if(SecRandomCopyBytes(kSecRandomDefault,sizeof random,random)!=errSecSuccess){[self message:@"无法生成显示认证信息。"];return;}
     NSString *alphabet=@"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";NSMutableString *password=[NSMutableString new],*cookie=[NSMutableString new];
     for(unsigned i=0;i<8;i++)[password appendFormat:@"%C",[alphabet characterAtIndex:random[i]%alphabet.length]];
     for(unsigned i=8;i<24;i++)[cookie appendFormat:@"%02x",random[i]];
     int fd=socket(AF_INET,SOCK_STREAM,0);struct sockaddr_in address={.sin_family=AF_INET,.sin_port=0};address.sin_addr.s_addr=htonl(INADDR_LOOPBACK);socklen_t length=sizeof address;
-    if(fd<0||bind(fd,(struct sockaddr *)&address,sizeof address)||getsockname(fd,(struct sockaddr *)&address,&length)){if(fd>=0)close(fd);[self message:@"Cannot allocate a local display port."];return;}
+    if(fd<0||bind(fd,(struct sockaddr *)&address,sizeof address)||getsockname(fd,(struct sockaddr *)&address,&length)){if(fd>=0)close(fd);[self message:@"无法分配本地显示端口。"];return;}
     uint16_t port=ntohs(address.sin_port);close(fd);unsigned display=1000+((unsigned)random[0]*256+random[1])%4000;
     // Sound: a second loopback port for the session's PulseAudio output.
     _audioPort=0;
@@ -1883,7 +1883,7 @@ static NSString *LRSessionGraphicsMode(void){
     if(_desktopMode)[LRRuntimeBridge desktopTrace:@"08 x11" result:@"start" detail:[NSString stringWithFormat:@"session.sh launch display=:%u geometry=%@ user=%@ gpu=%@ audio-port=%u",display,geometry,_sessionGuestUser,LRSessionGraphicsMode(),_audioPort]];
     _sessionTerminal=[LRRuntimeBridge terminalForCommand:@[@"/bin/sh",script,session,mode] directory:@"/root"];
     if(_desktopMode)[LRRuntimeBridge desktopTrace:@"08 x11" result:_sessionTerminal.sessionPid>0?@"info":@"fail" detail:[NSString stringWithFormat:@"session process pid=%d launch-error=%d",_sessionTerminal.sessionPid,_sessionTerminal.runnerLaunchError]];
-    if(_sessionTerminal.runnerLaunchError<0){if(_desktopMode)[self desktopStartFailed:@"The desktop session could not start" detail:@"Linux could not run the session script. Tap Retry; Details shows the startup log."];else [self message:@"Guest session could not launch. See startup logs."];return;}
+    if(_sessionTerminal.runnerLaunchError<0){if(_desktopMode)[self desktopStartFailed:@"桌面会话无法启动" detail:@"Linux 无法运行会话脚本。请轻点“重试”；“详情”会显示启动日志。"];else [self message:@"客户机会话无法启动。请查看启动日志。"];return;}
     if(_client){[self updateStartupStatus];return;}
     [self attachViewerWithPort:port password:password];
     if(_queuedDesktopApplication){NSDictionary *app=_queuedDesktopApplication;_queuedDesktopApplication=nil;[self launchDesktopApplication:app];}
@@ -1891,9 +1891,9 @@ static NSString *LRSessionGraphicsMode(void){
 // Sound state for Settings › Audio: the bridge's own counters plus what the
 // session reported (audio=pulseaudio / unavailable) in session.log.
 - (NSDictionary *)audioSummary{
-    if(!LRAudioBridge.enabled)return @{@"state":@"Off in Settings"};
+    if(!LRAudioBridge.enabled)return @{@"state":@"已在设置中关闭"};
     NSString *log=_sessionURL?[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"session.log"] encoding:NSUTF8StringEncoding error:nil]:nil;
-    if([log containsString:@"GUI_SESSION: audio=unavailable"])return @{@"state":@"Sound support not installed (Desktop › Install Desktop Support adds it)"};
+    if([log containsString:@"GUI_SESSION: audio=unavailable"])return @{@"state":@"未安装声音支持（可在“桌面 › 安装桌面支持”中添加）"};
     return _audio?[_audio statistics]:@{@"state":@"No running session"};
 }
 // desktop-components.sh restarts a crashed panel or desktop surface a few times,
@@ -1901,8 +1901,8 @@ static NSString *LRSessionGraphicsMode(void){
 static NSString *DesktopDegradedNotice(NSString *state){
     for(NSString *line in [state componentsSeparatedByString:@"\n"])if([line hasPrefix:@"degraded="]&&line.length>9){
         NSMutableArray *names=[NSMutableArray array];
-        for(NSString *role in [[line substringFromIndex:9] componentsSeparatedByString:@","])[names addObject:[role isEqual:@"panel"]?@"panel (panel.log)":[role isEqual:@"surface"]?@"desktop icons and wallpaper (desktop.log)":role];
-        return [NSString stringWithFormat:@"Desktop running without the %@ — it kept crashing. Apps still work; Details has the log.",[names componentsJoinedByString:@" and "]];}
+        for(NSString *role in [[line substringFromIndex:9] componentsSeparatedByString:@","])[names addObject:[role isEqual:@"panel"]?@"面板（panel.log）":[role isEqual:@"surface"]?@"桌面图标和壁纸（desktop.log）":role];
+        return [NSString stringWithFormat:@"桌面在缺少 %@ 的情况下运行——它反复崩溃。应用仍可使用；“详情”中有日志。",[names componentsJoinedByString:@" and "]];}
     return nil;
 }
 - (void)setPreviewWanted:(BOOL)wanted{
@@ -1931,7 +1931,7 @@ static NSString *DesktopDegradedNotice(NSString *state){
     BOOL alive=_desktopMode&&_sessionTerminal.sessionPid>0;
     NSString *state=alive?@"Starting":@"Stopped";
     if(alive){NSString *readiness=[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"desktop-state"] encoding:NSUTF8StringEncoding error:nil];
-        if([readiness containsString:@"ready=1"])state=!_desktopPainted?@"Components ready; waiting for paint":_inputVerified==0?@"Painted; checking input":(DesktopDegradedNotice(readiness)||_inputVerified<0)?@"Ready (degraded)":@"Ready";}
+        if([readiness containsString:@"ready=1"])state=!_desktopPainted?@"组件已就绪；等待画面":_inputVerified==0?@"已绘制画面；正在检查输入":(DesktopDegradedNotice(readiness)||_inputVerified<0)?@"就绪（降级）":@"Ready";}
     NSString *geometry=_sessionURL?[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"geometry"] encoding:NSUTF8StringEncoding error:nil]:nil;
     return @{@"state":state,@"alive":@(alive),@"connected":@(_client!=nil),@"geometry":geometry?:@"",@"user":_sessionGuestUser?:@"unknown",@"selectedUser":LRRuntimeBridge.defaultLinuxUser,@"root":LRRuntimeBridge.activeRootName,@"audio":[self audioSummary]};
 }
@@ -1952,10 +1952,10 @@ static NSString *DesktopDegradedNotice(NSString *state){
 - (NSArray<UIKeyCommand *> *)keyCommands{
     if(!_desktopMode)return @[];
     UIKeyModifierFlags m=UIKeyModifierControl|UIKeyModifierAlternate|UIKeyModifierCommand;
-    return @[[UIKeyCommand commandWithTitle:@"Desktop Options" image:nil action:@selector(shortcutOptions) input:@"m" modifierFlags:m propertyList:nil],
-             [UIKeyCommand commandWithTitle:@"Fit to Screen" image:nil action:@selector(shortcutFit) input:@"f" modifierFlags:m propertyList:nil],
-             [UIKeyCommand commandWithTitle:@"Actual Size" image:nil action:@selector(shortcutActualSize) input:@"0" modifierFlags:m propertyList:nil],
-             [UIKeyCommand commandWithTitle:@"Close Desktop View" image:nil action:@selector(done) input:@"w" modifierFlags:m propertyList:nil]];
+    return @[[UIKeyCommand commandWithTitle:@"桌面选项" image:nil action:@selector(shortcutOptions) input:@"m" modifierFlags:m propertyList:nil],
+             [UIKeyCommand commandWithTitle:@"适应屏幕" image:nil action:@selector(shortcutFit) input:@"f" modifierFlags:m propertyList:nil],
+             [UIKeyCommand commandWithTitle:@"实际大小" image:nil action:@selector(shortcutActualSize) input:@"0" modifierFlags:m propertyList:nil],
+             [UIKeyCommand commandWithTitle:@"关闭桌面视图" image:nil action:@selector(done) input:@"w" modifierFlags:m propertyList:nil]];
 }
 - (void)shortcutOptions{[self desktopOptions:_moreButton];}
 - (void)shortcutFit{[self.surface fitViewport];}
@@ -1968,7 +1968,7 @@ static NSString *DesktopDegradedNotice(NSString *state){
 - (void)connectDesktopViewer{
     uint16_t port=[[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"port"] encoding:NSUTF8StringEncoding error:nil] intValue];
     NSString *password=[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"password"] encoding:NSUTF8StringEncoding error:nil];
-    if(!port||!password.length){[self message:@"Desktop credentials unavailable. Stop Desktop and open again."];return;}
+    if(!port||!password.length){[self message:@"桌面凭据不可用。请停止桌面后重新打开。"];return;}
     if(_client){[self updateStartupStatus];return;}
     [self attachViewerWithPort:port password:password];
     if(_queuedDesktopApplication){NSDictionary *app=_queuedDesktopApplication;_queuedDesktopApplication=nil;[self launchDesktopApplication:app];}
@@ -2081,8 +2081,8 @@ static NSString *DesktopDegradedNotice(NSString *state){
         if(self&&self.client==thisClient&&CACurrentMediaTime()-self.surface.lastLocalPointerTime>0.5){self.surface.pointerX=x;self.surface.pointerY=y;self.surface.mouseX=x;self.surface.mouseY=y;[self.surface updateCursor];}});};
     _client.cutTextHandler=^(NSString *text){dispatch_async(dispatch_get_main_queue(),^{typeof(self) self=weak;if(self&&self.client==thisClient)self.linuxClipboard=text;});};
     _client.statusHandler=^(NSString *status){dispatch_async(dispatch_get_main_queue(),^{typeof(self) self=weak;if(self.client&&self.client==thisClient){
-        if(self.desktopMode)[LRRuntimeBridge desktopTrace:@"10 display-socket" result:[status hasPrefix:@"Connected"]?@"ok":[status hasPrefix:@"Display error:"]?@"fail":@"info" detail:status];
-        [self message:status];if([status hasPrefix:@"Linux display ended"]||[status hasPrefix:@"Display error:"]){
+        if(self.desktopMode)[LRRuntimeBridge desktopTrace:@"10 display-socket" result:[status hasPrefix:@"Connected"]?@"ok":[status hasPrefix:@"显示错误："]?@"fail":@"info" detail:status];
+        [self message:status];if([status hasPrefix:@"Linux 显示已结束"]||[status hasPrefix:@"显示错误："]){
         if(self.desktopMode)[self detachViewer];else [self stop];
         NSString *failure=ApplicationPreflightFailure(self.sessionURL);if(failure)[self message:failure];
         // The viewer gives up after ~30 s; a first start on the phone can take
@@ -2090,13 +2090,13 @@ static NSString *DesktopDegradedNotice(NSString *state){
         // watchdog reports a display that never appears).
         // After start, the session restarts its display transport (x11vnc) while
         // the desktop keeps running: reconnect, at most 5 times a minute.
-        if(self.desktopMode&&self.startState!=LRStartSession&&self.sessionTerminal.sessionPid>0&&[status hasPrefix:@"Linux display ended"]){
+        if(self.desktopMode&&self.startState!=LRStartSession&&self.sessionTerminal.sessionPid>0&&[status hasPrefix:@"Linux 显示已结束"]){
             if(!self.viewerReconnectWindow||-[self.viewerReconnectWindow timeIntervalSinceNow]>60){self.viewerReconnectWindow=NSDate.date;self.viewerReconnects=0;}
             if(self.viewerReconnects<5){self.viewerReconnects++;[self desktopStartLog:[NSString stringWithFormat:@"viewer reconnect %ld/5 (transport restarted; desktop running)",(long)self.viewerReconnects]];
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(1.5*NSEC_PER_SEC)),dispatch_get_main_queue(),^{typeof(self) self=weak;
                     if(self&&!self.client&&self.sessionTerminal.sessionPid>0)[self connectDesktopViewer];});}
         }
-        if(self.desktopMode&&self.startState==LRStartSession&&self.sessionTerminal.sessionPid>0&&[status hasPrefix:@"Display error:"]){
+        if(self.desktopMode&&self.startState==LRStartSession&&self.sessionTerminal.sessionPid>0&&[status hasPrefix:@"显示错误："]){
             [self desktopStartLog:@"viewer retry"];
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)(2*NSEC_PER_SEC)),dispatch_get_main_queue(),^{typeof(self) self=weak;
                 if(self&&self.startState==LRStartSession&&!self.client&&self.sessionTerminal.sessionPid>0)[self connectDesktopViewer];});
@@ -2108,7 +2108,7 @@ static NSString *DesktopDegradedNotice(NSString *state){
     [_client start];
     if(_audioPort&&!_audio){_audio=[[LRAudioBridge alloc] initWithPort:_audioPort];[_audio start];}
     _metricsTimer=[NSTimer scheduledTimerWithTimeInterval:15 target:self selector:@selector(metrics) userInfo:nil repeats:YES];
-    [self message:_desktopMode?@"Starting or reconnecting to LinuxRunner Desktop…":@"Starting Linux display…"];
+    [self message:_desktopMode?@"正在启动或重新连接 LinuxRunner 桌面…":@"正在启动 Linux 显示…"];
 }
 - (void)updateStartupStatus{
     if(!_client)return;
@@ -2121,8 +2121,8 @@ static NSString *DesktopDegradedNotice(NSString *state){
         _applicationWindowMapped=YES;
         [LRRuntimeBridge logCategory:@"X11_STARTUP" event:[NSString stringWithFormat:@"window_mapped=PASS elapsed=%.1fs first_paint=UNVERIFIED (mapping alone does not prove rendering)",elapsed]];
     }
-    NSString *progress=mapped?@"Linux application window mapped":@"Waiting for Linux application window — keep this screen open";
-    if(_desktopMode){NSString *desktopState=[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"desktop-state"] encoding:NSUTF8StringEncoding error:nil];progress=[desktopState containsString:@"ready=1"]&&_desktopPainted?(DesktopDegradedNotice(desktopState)?:@"Desktop ready"):@"Starting desktop components — keep this screen open";
+    NSString *progress=mapped?@"Linux 应用窗口已映射":@"正在等待 Linux 应用窗口——请保持此屏幕打开";
+    if(_desktopMode){NSString *desktopState=[NSString stringWithContentsOfURL:[_sessionURL URLByAppendingPathComponent:@"desktop-state"] encoding:NSUTF8StringEncoding error:nil];progress=[desktopState containsString:@"ready=1"]&&_desktopPainted?(DesktopDegradedNotice(desktopState)?:@"桌面已就绪"):@"正在启动桌面组件——请保持此屏幕打开";
         if([desktopState containsString:@"ready=1"]&&_desktopPainted&&_startState==LRStartSession){_startState=LRStartIdle;[self hideStartPanel];[self desktopStartLog:@"stage=painted components=verified"];}
         if([desktopState containsString:@"ready=1"]&&_desktopPainted)[self verifyDesktopInput];
         if(DesktopDegradedNotice(desktopState))progress=DesktopDegradedNotice(desktopState);
@@ -2183,18 +2183,18 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
 // DeX, Settings and Power as icon tiles; everything else under "more".
 - (void)installDesktopToolbar{
     __weak typeof(self) weak=self;
-    _dexButton=LRSquareButton(@"display",@"DeX Mode",UIColor.systemIndigoColor);_dexButton.accessibilityIdentifier=@"Desktop DeX";
+    _dexButton=LRSquareButton(@"display",@"DeX 模式",UIColor.systemIndigoColor);_dexButton.accessibilityIdentifier=@"桌面 DeX";
     [_dexButton addAction:[UIAction actionWithHandler:^(UIAction *a){[weak performDesktopAction:@"touchpad"];[weak refreshDesktopToolbar];}] forControlEvents:UIControlEventTouchUpInside];
-    UIButton *settings=LRSquareButton(@"gearshape.fill",@"Desktop Settings",UIColor.systemGrayColor);settings.accessibilityIdentifier=@"Desktop Settings";
+    UIButton *settings=LRSquareButton(@"gearshape.fill",@"桌面设置",UIColor.systemGrayColor);settings.accessibilityIdentifier=@"桌面设置";
     [settings addAction:[UIAction actionWithHandler:^(UIAction *a){typeof(self) self=weak;if(!self)return;[self.view endEditing:YES];[self.surface releaseInput];[self resetModifierButtons];
         UIViewController *page=[LinuxRunnerShell makeDesktopSettingsWithController:self];page.modalPresentationStyle=UIModalPresentationPageSheet;[self presentViewController:page animated:YES completion:nil];}] forControlEvents:UIControlEventTouchUpInside];
-    UIButton *power=LRSquareButton(@"power",@"Exit",UIColor.systemRedColor);power.accessibilityIdentifier=@"Desktop Power";
-    UIAction *stop=[UIAction actionWithTitle:@"Stop Desktop…" image:[UIImage systemImageNamed:@"power"] identifier:nil handler:^(UIAction *a){[weak confirmStopDesktop];}];
+    UIButton *power=LRSquareButton(@"power",@"Exit",UIColor.systemRedColor);power.accessibilityIdentifier=@"桌面电源";
+    UIAction *stop=[UIAction actionWithTitle:@"停止桌面…" image:[UIImage systemImageNamed:@"power"] identifier:nil handler:^(UIAction *a){[weak confirmStopDesktop];}];
     stop.attributes=UIMenuElementAttributesDestructive;
-    power.menu=[UIMenu menuWithTitle:@"Apps keep running when you return to Home." children:@[
-        [UIAction actionWithTitle:@"Return to Home" image:[UIImage systemImageNamed:@"house"] identifier:nil handler:^(UIAction *a){[weak done];}],stop]];
+    power.menu=[UIMenu menuWithTitle:@"返回主屏幕后应用仍会继续运行。" children:@[
+        [UIAction actionWithTitle:@"返回主屏幕" image:[UIImage systemImageNamed:@"house"] identifier:nil handler:^(UIAction *a){[weak done];}],stop]];
     power.showsMenuAsPrimaryAction=YES;
-    _moreButton=LRSquareButton(@"ellipsis",@"More Desktop Actions",UIColor.systemBlueColor);_moreButton.accessibilityIdentifier=@"Desktop More";
+    _moreButton=LRSquareButton(@"ellipsis",@"更多桌面操作",UIColor.systemBlueColor);_moreButton.accessibilityIdentifier=@"桌面更多操作";
     [_moreButton addTarget:self action:@selector(desktopOptions:) forControlEvents:UIControlEventTouchUpInside];
     UIStackView *row=[[UIStackView alloc] initWithArrangedSubviews:@[_moreButton,_dexButton,settings,power]];row.spacing=8;
     self.navigationItem.rightBarButtonItem=[[UIBarButtonItem alloc] initWithCustomView:row];
@@ -2212,10 +2212,10 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
     return b;
 }- (UIMenu *)clipboardMenu{
     __weak typeof(self) weak=self;
-    UIAction *paste=[UIAction actionWithTitle:@"Paste into Linux" image:[UIImage systemImageNamed:@"doc.on.clipboard"] identifier:nil handler:^(UIAction *a){[weak performDesktopAction:@"clipboard"];}];
-    UIAction *copy=[UIAction actionWithTitle:@"Copy Linux Clipboard to iPhone" image:[UIImage systemImageNamed:@"square.and.arrow.down.on.square"] identifier:nil handler:^(UIAction *a){typeof(self) self=weak;if(!self)return;
-        if(self.linuxClipboard.length){UIPasteboard.generalPasteboard.string=self.linuxClipboard;[self message:@"Copied the Linux clipboard to iPhone."];}
-        else [self message:@"Nothing copied in Linux yet. Copy text there first (for example Ctrl+C)."];}];
+    UIAction *paste=[UIAction actionWithTitle:@"粘贴到 Linux" image:[UIImage systemImageNamed:@"doc.on.clipboard"] identifier:nil handler:^(UIAction *a){[weak performDesktopAction:@"clipboard"];}];
+    UIAction *copy=[UIAction actionWithTitle:@"将 Linux 剪贴板复制到 iPhone" image:[UIImage systemImageNamed:@"square.and.arrow.down.on.square"] identifier:nil handler:^(UIAction *a){typeof(self) self=weak;if(!self)return;
+        if(self.linuxClipboard.length){UIPasteboard.generalPasteboard.string=self.linuxClipboard;[self message:@"已将 Linux 剪贴板复制到 iPhone。"];}
+        else [self message:@"Linux 中尚未复制任何内容。请先在 Linux 中复制文本（例如 Ctrl+C）。"];}];
     return [UIMenu menuWithTitle:@"" children:@[paste,copy]];
 }
 /// One pill of plain icons in the reference style: Keyboard, Clipboard, DeX,
@@ -2230,25 +2230,25 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
     [NSLayoutConstraint activateConstraints:@[[stack.leadingAnchor constraintEqualToAnchor:dock.contentView.leadingAnchor constant:12],[stack.trailingAnchor constraintEqualToAnchor:dock.contentView.trailingAnchor constant:-12],[stack.centerYAnchor constraintEqualToAnchor:dock.contentView.centerYAnchor]]];
     __weak typeof(self) weak=self;
     UIColor *white=[UIColor colorWithWhite:1 alpha:.92];
-    UIButton *keyboard=[self dockButton:@"keyboard" title:@"Keyboard" tint:white stack:stack];keyboard.accessibilityIdentifier=@"GUI Keyboard";
+    UIButton *keyboard=[self dockButton:@"keyboard" title:@"Keyboard" tint:white stack:stack];keyboard.accessibilityIdentifier=@"GUI 键盘";
     [keyboard addTarget:self action:@selector(tool:) forControlEvents:UIControlEventTouchUpInside];
-    UIButton *clipboard=[self dockButton:@"doc.on.clipboard" title:@"Clipboard" tint:white stack:stack];clipboard.accessibilityIdentifier=@"Dock Clipboard";
+    UIButton *clipboard=[self dockButton:@"doc.on.clipboard" title:@"Clipboard" tint:white stack:stack];clipboard.accessibilityIdentifier=@"程序坞剪贴板";
     clipboard.menu=[self clipboardMenu];clipboard.showsMenuAsPrimaryAction=YES;
-    UIButton *dex=[self dockButton:@"display" title:@"DeX Mode" tint:white stack:stack];dex.accessibilityIdentifier=@"Dock DeX";dex.tag=LRDockPortraitOnlyTag;
+    UIButton *dex=[self dockButton:@"display" title:@"DeX 模式" tint:white stack:stack];dex.accessibilityIdentifier=@"程序坞 DeX";dex.tag=LRDockPortraitOnlyTag;
     [dex addAction:[UIAction actionWithHandler:^(UIAction *a){[weak performDesktopAction:@"touchpad"];[weak refreshDesktopToolbar];}] forControlEvents:UIControlEventTouchUpInside];
-    UIButton *settings=[self dockButton:@"gearshape" title:@"Settings" tint:white stack:stack];settings.accessibilityIdentifier=@"Dock Settings";settings.tag=LRDockPortraitOnlyTag;
+    UIButton *settings=[self dockButton:@"gearshape" title:@"Settings" tint:white stack:stack];settings.accessibilityIdentifier=@"程序坞设置";settings.tag=LRDockPortraitOnlyTag;
     [settings addAction:[UIAction actionWithHandler:^(UIAction *a){typeof(self) self=weak;if(!self)return;[self.view endEditing:YES];[self.surface releaseInput];[self resetModifierButtons];
         UIViewController *page=[LinuxRunnerShell makeDesktopSettingsWithController:self];page.modalPresentationStyle=UIModalPresentationPageSheet;[self presentViewController:page animated:YES completion:nil];}] forControlEvents:UIControlEventTouchUpInside];
-    UIButton *more=[self dockButton:@"ellipsis.circle" title:@"More" tint:white stack:stack];more.accessibilityIdentifier=@"Dock More";more.tag=LRDockPortraitOnlyTag;
+    UIButton *more=[self dockButton:@"ellipsis.circle" title:@"More" tint:white stack:stack];more.accessibilityIdentifier=@"程序坞更多";more.tag=LRDockPortraitOnlyTag;
     [more addAction:[UIAction actionWithHandler:^(UIAction *a){[weak desktopOptions:a.sender];}] forControlEvents:UIControlEventTouchUpInside];
     UIView *divider=[UIView new];divider.tag=LRDockPortraitOnlyTag;divider.backgroundColor=[UIColor colorWithWhite:1 alpha:.22];divider.translatesAutoresizingMaskIntoConstraints=NO;
     [NSLayoutConstraint activateConstraints:@[[divider.widthAnchor constraintEqualToConstant:1],[divider.heightAnchor constraintEqualToConstant:24]]];[stack addArrangedSubview:divider];
-    UIButton *power=[self dockButton:@"power" title:@"Exit" tint:[UIColor colorWithRed:1 green:.42 blue:.40 alpha:1] stack:stack];power.accessibilityIdentifier=@"Dock Power";power.tag=LRDockPortraitOnlyTag;
+    UIButton *power=[self dockButton:@"power" title:@"Exit" tint:[UIColor colorWithRed:1 green:.42 blue:.40 alpha:1] stack:stack];power.accessibilityIdentifier=@"程序坞电源";power.tag=LRDockPortraitOnlyTag;
     power.menu=powerMenu;power.showsMenuAsPrimaryAction=YES;
     // Landscape: fold the pill away; a small handle brings it back.
-    UIButton *fold=[self dockButton:@"chevron.up" title:@"Hide Controls" tint:[UIColor colorWithWhite:1 alpha:.6] stack:stack];fold.accessibilityIdentifier=@"Dock Fold";fold.tag=LRDockFoldTag;
+    UIButton *fold=[self dockButton:@"chevron.up" title:@"隐藏控制项" tint:[UIColor colorWithWhite:1 alpha:.6] stack:stack];fold.accessibilityIdentifier=@"收起程序坞";fold.tag=LRDockFoldTag;
     [fold addAction:[UIAction actionWithHandler:^(UIAction *a){typeof(self) self=weak;self.surface.dockCollapsed=YES;[self.surface setNeedsLayout];}] forControlEvents:UIControlEventTouchUpInside];
-    UIButton *handle=[UIButton buttonWithType:UIButtonTypeSystem];handle.accessibilityLabel=@"Show Desktop Controls";handle.accessibilityIdentifier=@"Dock Handle";
+    UIButton *handle=[UIButton buttonWithType:UIButtonTypeSystem];handle.accessibilityLabel=@"显示桌面控制项";handle.accessibilityIdentifier=@"程序坞把手";
     [handle setImage:[UIImage systemImageNamed:@"chevron.compact.down" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:15 weight:UIImageSymbolWeightBold]] forState:UIControlStateNormal];
     handle.tintColor=UIColor.whiteColor;handle.backgroundColor=[UIColor colorWithWhite:.08 alpha:.72];handle.layer.cornerRadius=11;handle.hidden=YES;
     [handle addAction:[UIAction actionWithHandler:^(UIAction *a){typeof(self) self=weak;self.surface.dockCollapsed=NO;[self.surface setNeedsLayout];}] forControlEvents:UIControlEventTouchUpInside];
@@ -2264,14 +2264,14 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
     _dockDexButton.backgroundColor=on?[UIColor colorWithWhite:1 alpha:.22]:UIColor.clearColor;
 }
 - (void)confirmStopDesktop{
-    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"Stop Desktop?" message:@"Save documents first. This closes the apps in this desktop. Linux files, the terminal and other sessions are kept." preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"停止桌面？" message:@"请先保存文档。这会关闭此桌面中的应用。Linux 文件、终端和其他会话都会保留。" preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"Stop Desktop" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a){[self stopDesktopSession];[self dismissViewControllerAnimated:YES completion:nil];}]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 - (void)installKeyboardControls{
     _surface.desktopControls=YES;
-    UIButton *k=[UIButton buttonWithType:UIButtonTypeSystem];k.accessibilityIdentifier=@"GUI Keyboard";k.accessibilityLabel=@"Keyboard";
+    UIButton *k=[UIButton buttonWithType:UIButtonTypeSystem];k.accessibilityIdentifier=@"GUI 键盘";k.accessibilityLabel=@"Keyboard";
     [k setImage:[UIImage systemImageNamed:@"keyboard" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:17 weight:UIImageSymbolWeightMedium]] forState:UIControlStateNormal];
     k.tintColor=UIColor.whiteColor;k.backgroundColor=[UIColor colorWithWhite:.18 alpha:.85];k.layer.cornerRadius=11;k.layer.cornerCurve=kCACornerCurveContinuous;
     [k addTarget:self action:@selector(tool:) forControlEvents:UIControlEventTouchUpInside];
@@ -2294,7 +2294,7 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
         if([@[@"Shift",@"Ctrl",@"Alt",@"Super"] containsObject:title])[_modifierButtons addObject:b];
         [b addTarget:self action:@selector(tool:) forControlEvents:UIControlEventTouchUpInside];[keys addArrangedSubview:b];
     }
-    UIButton *hide=[UIButton buttonWithType:UIButtonTypeSystem];hide.accessibilityIdentifier=@"GUI Hide";hide.accessibilityLabel=@"Hide Keyboard";
+    UIButton *hide=[UIButton buttonWithType:UIButtonTypeSystem];hide.accessibilityIdentifier=@"GUI Hide";hide.accessibilityLabel=@"隐藏键盘";
     [hide setImage:[UIImage systemImageNamed:@"keyboard.chevron.compact.down"] forState:UIControlStateNormal];hide.translatesAutoresizingMaskIntoConstraints=NO;
     [hide addTarget:self action:@selector(tool:) forControlEvents:UIControlEventTouchUpInside];[bar addSubview:hide];
     [NSLayoutConstraint activateConstraints:@[
@@ -2334,7 +2334,7 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
         if([title isEqual:@"Keyboard"]){_surface.softwareKeyboardRequested=!_surface.softwareKeyboardRequested;[_surface focusKeyboard];return;}
     if([title isEqual:@"Hide"]){_surface.softwareKeyboardRequested=NO;return;}
     if([title isEqual:@"Close"]&&_desktopMode){[self done];return;}
-    if([title isEqual:@"Close"]){[self stop];[self message:@"Display closed. CLI remains functional."];return;}
+    if([title isEqual:@"Close"]){[self stop];[self message:@"显示已关闭。命令行仍可使用。"];return;}
     NSDictionary *modifiers=@{@"Shift":@(UIKeyModifierShift),@"Ctrl":@(UIKeyModifierControl),@"Alt":@(UIKeyModifierAlternate),@"Super":@(UIKeyModifierCommand)};
     if(modifiers[title]){[_surface toggleModifier:[modifiers[title] unsignedIntegerValue]];button.selected=!button.selected;[self styleModifierButton:button];
         for(UIButton *other in _modifierButtons)if(other!=button&&[other.accessibilityIdentifier isEqual:button.accessibilityIdentifier]){other.selected=button.selected;[self styleModifierButton:other];}
@@ -2364,15 +2364,15 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
                 [timer invalidate];self.queuedLaunchTimer=nil;self->_queuedDesktopApplication=nil;[self launchDesktopApplication:held];}}];}
         return;}
     NSString *selected=LRRuntimeBridge.defaultLinuxUser;
-    if(_sessionGuestUser && ![_sessionGuestUser isEqual:selected]){[self message:[NSString stringWithFormat:@"This desktop belongs to %@, but the selected login is %@. Save your work, stop the old desktop from Sessions, then open a new desktop. The application was not launched under the old identity.",_sessionGuestUser,selected]];return;}
+    if(_sessionGuestUser && ![_sessionGuestUser isEqual:selected]){[self message:[NSString stringWithFormat:@"此桌面属于 %@，但当前选择的登录用户是 %@。请保存工作，在“会话”中停止旧桌面，然后打开新桌面。应用未以旧身份启动。",_sessionGuestUser,selected]];return;}
     NSString *executable=config[@"executable"],*directory=config[@"directory"];
-    if(![executable hasPrefix:@"/"]||![directory hasPrefix:@"/"]||![config[@"arguments"] isKindOfClass:NSArray.class]){[self message:@"Invalid desktop application configuration"];return;}
+    if(![executable hasPrefix:@"/"]||![directory hasPrefix:@"/"]||![config[@"arguments"] isKindOfClass:NSArray.class]){[self message:@"桌面应用配置无效"];return;}
     NSMutableString *command=[NSMutableString stringWithString:@"#!/bin/sh\nset -eu\n"];
     NSRegularExpression *key=[NSRegularExpression regularExpressionWithPattern:@"^[A-Za-z_][A-Za-z0-9_]*$" options:0 error:nil];
-    for(NSString *name in config[@"environment"]){if(![key firstMatchInString:name options:0 range:NSMakeRange(0,name.length)]||! [config[@"environment"][name] isKindOfClass:NSString.class]||[@[@"DISPLAY",@"XAUTHORITY",@"XDG_RUNTIME_DIR"] containsObject:name]){[self message:@"Invalid or reserved environment variable"];return;}if([name isEqual:@"LR_GUI_GPU_MODE"]&&[config[@"environment"][name] isEqual:@"mesa"])continue;/* legacy implicit default: follow Settings › Graphics */[command appendFormat:@"export %@=%@\n",name,ShellQuote(config[@"environment"][name])];}
+    for(NSString *name in config[@"environment"]){if(![key firstMatchInString:name options:0 range:NSMakeRange(0,name.length)]||! [config[@"environment"][name] isKindOfClass:NSString.class]||[@[@"DISPLAY",@"XAUTHORITY",@"XDG_RUNTIME_DIR"] containsObject:name]){[self message:@"环境变量无效或为保留名称"];return;}if([name isEqual:@"LR_GUI_GPU_MODE"]&&[config[@"environment"][name] isEqual:@"mesa"])continue;/* legacy implicit default: follow Settings › Graphics */[command appendFormat:@"export %@=%@\n",name,ShellQuote(config[@"environment"][name])];}
     [command appendFormat:@"exec /bin/sh %@ %@ %@",ShellQuote([NSString stringWithFormat:@"/home/mobile/Downloads/%@/launch.sh",LRGUIFolder]),ShellQuote(directory),ShellQuote(executable)];
     for(id arg in config[@"arguments"]){if(![arg isKindOfClass:NSString.class])return;[command appendFormat:@" %@",ShellQuote(arg)];}[command appendString:@"\n"];
-    if([command lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>8192||[command rangeOfString:[NSString stringWithFormat:@"%C",(unichar)0]].location!=NSNotFound){[self message:@"Launch request exceeds bounds"];return;}
+    if([command lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>8192||[command rangeOfString:[NSString stringWithFormat:@"%C",(unichar)0]].location!=NSNotFound){[self message:@"启动请求超出限制"];return;}
     NSString *sessionUser=_sessionGuestUser ?: @"root";
     NSString *name=[NSString stringWithFormat:@"launch-%@.sh",NSUUID.UUID.UUIDString.lowercaseString];
     NSString *guestPath=[NSString stringWithFormat:@"/home/mobile/Downloads/%@/%@/requests/%@",LRGUIFolder,_sessionURL.lastPathComponent,name];
@@ -2432,9 +2432,9 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
     state[@"trackpadRequested"]=@(_trackpadRequested);
     state[@"trackpadReady"]=@([self trackpadReady]);
     state[@"externalAvailable"]=@([self externalDisplayAvailable]);
-    state[@"presenter"]=_surface.metal?@"Metal framebuffer presenter":@"Core Graphics framebuffer presenter";
+    state[@"presenter"]=_surface.metal?@"Metal 帧缓冲呈现器":@"Core Graphics 帧缓冲呈现器";
     state[@"immersive"]=@(_immersive);
-    state[@"framebuffer"]=_surface.pixelWidth?[NSString stringWithFormat:@"%u × %u",_surface.pixelWidth,_surface.pixelHeight]:@"No frames received";
+    state[@"framebuffer"]=_surface.pixelWidth?[NSString stringWithFormat:@"%u × %u",_surface.pixelWidth,_surface.pixelHeight]:@"未收到画面";
     state[@"fitGeometry"]=[self fitScreenGeometry];
     UIScreen *screen=LRCurrentExternalDisplay.view.window.screen?:self.view.window.screen;
     state[@"screenMaximumRefresh"]=screen?@(screen.maximumFramesPerSecond):@0;
@@ -2442,7 +2442,7 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
     state[@"screenModes"]=[[modes allObjects] sortedArrayUsingSelector:@selector(compare:)];
     NSString *displayBackend=LRDiagnosticTailString(LRReadDiagnosticTail([_sessionURL URLByAppendingPathComponent:@"display-backend"],64));
     BOOL acceleratedDisplay=[[displayBackend stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] isEqual:@"xorg-virgl"];
-    state[@"displayServer"]=[state[@"alive"] boolValue]?(acceleratedDisplay?@"X11 / Xorg (virgl)":@"X11 / Xvfb"):@"No running display";
+    state[@"displayServer"]=[state[@"alive"] boolValue]?(acceleratedDisplay?@"X11 / Xorg (virgl)":@"X11 / Xvfb"):@"没有正在运行的显示";
     NSString *readiness=LRDiagnosticTailString(LRReadDiagnosticTail([_sessionURL URLByAppendingPathComponent:@"desktop-state"],8192));
     NSString *environment=@"Not reported";
     for(NSString *line in [readiness componentsSeparatedByString:@"\n"])if([line hasPrefix:@"environment="])environment=[line substringFromIndex:12];

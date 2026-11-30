@@ -20,7 +20,7 @@
     [super viewDidLoad];
     self.fontOptions = @[
         @{
-            @"name": @"Webterm Default",
+            @"name": @"Webterm 默认",
             @"family": @"\"JetBrainsMono Nerd Font Mono\", \"FiraCode Nerd Font Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Monaco, monospace",
             @"previewFamily": @"JetBrainsMonoNFM-Regular",
         },
@@ -35,7 +35,7 @@
             @"previewFamily": @"FiraCode Nerd Font Mono",
         },
         @{
-            @"name": @"System Monospace",
+            @"name": @"系统等宽字体",
             @"family": @"ui-monospace",
             @"previewFamily": @"Menlo",
         },

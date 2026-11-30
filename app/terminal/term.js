@@ -26,7 +26,7 @@ let styleState = {
     foregroundColor: '#f0f0f0',
     backgroundColor: '#000000',
     cursorColor: undefined,
-    fontFamily: '"JetBrainsMono Nerd Font Mono", "FiraCode Nerd Font Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, monospace',
+    fontFamily: '"JetBrainsMono Nerd Font Mono", "FiraCode Nerd Font Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", monospace',
     fontSize: 12,
     colorPaletteOverrides: undefined,
     blinkCursor: false,

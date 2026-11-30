@@ -21,7 +21,7 @@ enum KaliImage {
         guard info.isRegularFile == true, info.isSymbolicLink != true,
               Int64(info.fileSize ?? -1) == bytes,
               try DebianInstaller.sha256(file) == sha256 else {
-            throw KaliInstallError.failure("Kali image verification failed. No filesystem was imported. Retry to download the image again.")
+            throw KaliInstallError.failure("Kali 镜像校验失败，未导入任何文件系统。请重试以下载镜像。")
         }
     }
 }
@@ -39,7 +39,7 @@ private final class KaliCancellation: @unchecked Sendable {
 }
 
 @MainActor final class KaliInstaller: ObservableObject {
-    @Published var message = "Kali Linux \(KaliImage.version) ARM64 · official image · experimental"
+    @Published var message = "Kali Linux \(KaliImage.version) ARM64 · 官方镜像 · 实验性"
     @Published var fraction = 0.0 { didSet { if let longTask { LongTaskCenter.shared.update(longTask, detail: message, fraction: fraction) } } }
     private var longTask: String?
     private func trackLongTask(_ title: String) {
@@ -47,7 +47,7 @@ private final class KaliCancellation: @unchecked Sendable {
         else if let token = longTask { longTask = nil; LongTaskCenter.shared.end(token, success: failure == nil, message: failure ?? message) }
     }
     @Published var running = false {
-        didSet { if running != oldValue { running ? LRRuntimeBridge.beginAwake("kali-install") : LRRuntimeBridge.endAwake("kali-install"); trackLongTask("Installing Kali Linux") } }
+        didSet { if running != oldValue { running ? LRRuntimeBridge.beginAwake("kali-install") : LRRuntimeBridge.endAwake("kali-install"); trackLongTask("正在安装 Kali Linux") } }
     }
     @Published var failure: String?
     private static var installing = false
@@ -57,7 +57,7 @@ private final class KaliCancellation: @unchecked Sendable {
 
     func install(completion: @escaping (LinuxEnvironment) -> Void) {
         guard !running else { return }
-        guard !Self.installing else { failure = "Kali Setup is already running."; return }
+        guard !Self.installing else { failure = "Kali 安装已在进行中。"; return }
         Self.installing = true
         running = true; failure = nil; fraction = 0; cancellation = KaliCancellation()
         let token = cancellation
@@ -71,24 +71,24 @@ private final class KaliCancellation: @unchecked Sendable {
                 let image = cache.appendingPathComponent(KaliImage.filename)
                 let storage = try LRRuntimeBridge.managedStorageURL().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeSupportsCaseSensitiveNamesKey])
                 let available = storage.volumeAvailableCapacityForImportantUsage ?? 0
-                guard available >= 2_000_000_000 else { throw KaliInstallError.failure("Kali needs at least 2 GB free for download and import. Its desktop needs about 2 GB more, and Kali's standard tools about 6 GB.") }
+                guard available >= 2_000_000_000 else { throw KaliInstallError.failure("Kali 下载和导入至少需要 2 GB 可用空间。其桌面还需要约 2 GB，Kali 标准工具约再需 6 GB。") }
                 if storage.volumeSupportsCaseSensitiveNames == false {
-                    throw KaliInstallError.failure("This storage volume cannot preserve separate Linux filenames that differ only in case. Kali was not installed; existing environments are preserved.")
+                    throw KaliInstallError.failure("此存储卷无法区分仅大小写不同的 Linux 文件名，因此未安装 Kali；现有环境均已保留。")
                 }
-                message = "Checking cached Kali image"
+                message = "正在检查缓存的 Kali 镜像"
                 let valid = await Task.detached(priority: .utility) { (try? KaliImage.verify(image)) != nil }.value
                 if !valid {
-                    message = "Downloading Kali Linux \(KaliImage.version) ARM64"
+                    message = "正在下载 Kali Linux \(KaliImage.version) ARM64"
                     let partial = cache.appendingPathComponent(KaliImage.filename + ".partial")
                     try await FedoraImageDownload.fetch(from: KaliImage.url, bytes: KaliImage.bytes, to: partial, distributionName: "Kali") { offset, retrying in
                         Task { @MainActor in
                             guard self.running, !token.check(), self.fraction < 0.7 else { return }
                             self.fraction = max(self.fraction, Double(offset) / Double(KaliImage.bytes) * 0.7)
-                            self.message = retrying ? "Reconnecting to Kali. Downloaded segments are saved." : "Downloading Kali Linux \(KaliImage.version) ARM64"
+                            self.message = retrying ? "正在重新连接 Kali。已下载的分段已保存。" : "正在下载 Kali Linux \(KaliImage.version) ARM64"
                         }
                     }
                     fraction = 0.7
-                    message = "Verifying Kali's image"
+                    message = "正在校验 Kali 镜像"
                     do {
                         try await Task.detached(priority: .utility) { try KaliImage.verify(partial) }.value
                     } catch {
@@ -104,7 +104,7 @@ private final class KaliCancellation: @unchecked Sendable {
                 let metadata = ["distributionID": "kali", "distribution": "Kali Linux", "version": KaliImage.version,
                                 "packageManager": "apt", "defaultShell": "/bin/bash", "image": KaliImage.filename,
                                 "imageSHA256": KaliImage.sha256, "source": KaliImage.url.absoluteString]
-                message = "Extracting isolated Kali filesystem"; fraction = 0.7
+                message = "正在解压独立的 Kali 文件系统"; fraction = 0.7
                 try await Task.detached(priority: .utility) {
                     try LRRuntimeBridge.importVerifiedEnvironment(image, root: root, sha256: KaliImage.sha256, topLevel: KaliImage.topLevel, metadata: metadata,
                         progress: { value, text in Task { @MainActor in
@@ -116,14 +116,14 @@ private final class KaliCancellation: @unchecked Sendable {
                 var environment = LinuxEnvironment(name: "Kali Linux \(KaliImage.version) ARM64", rootfsName: root)
                 environment.distribution = "Kali Linux"; environment.distributionID = "kali"
                 environment.rootfsVersion = KaliImage.version; environment.packageManager = "apt"; environment.defaultShell = "/bin/bash"
-                environment.installationState = "Imported; first-start validation pending"
-                environment.guiAvailability = "Not installed"; environment.desktopAvailability = "Not installed"
+                environment.installationState = "已导入；等待首次启动校验"
+                environment.guiAvailability = "未安装"; environment.desktopAvailability = "未安装"
                 completion(environment)
-                fraction = 1; message = "Kali imported. Relaunch to validate the base filesystem and create your account."
-                LRRuntimeBridge.logCategory("INSTALL", event: "Kali image import completed")
+                fraction = 1; message = "Kali 已导入。请重新启动以校验基础文件系统并创建账户。"
+                LRRuntimeBridge.logCategory("INSTALL", event: "Kali 镜像导入完成")
             } catch {
                 failure = error is CancellationError || token.check() ? "Installation cancelled. Saved download segments are retained for retry; existing environments are preserved." : error.localizedDescription
-                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Kali installation failed")
+                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Kali 安装失败")
             }
         }
     }

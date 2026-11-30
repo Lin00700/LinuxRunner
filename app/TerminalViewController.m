@@ -79,12 +79,12 @@
 #if !ISH_LINUX
     int bootError = [AppDelegate bootError];
     if (bootError < 0) {
-        NSString *message = [NSString stringWithFormat:@"could not boot"];
-        NSString *subtitle = [NSString stringWithFormat:@"error code %d", bootError];
+        NSString *message = [NSString stringWithFormat:@"无法启动"];
+        NSString *subtitle = [NSString stringWithFormat:@"错误代码 %d", bootError];
         if (bootError == _EINVAL)
-            subtitle = [subtitle stringByAppendingString:@"\n(try reinstalling the app, see release notes for details)"];
+            subtitle = [subtitle stringByAppendingString:@"\n（请尝试重新安装应用，详情见发行说明）"];
         [self showMessage:message subtitle:subtitle];
-        NSLog(@"boot failed with code %d", bootError);
+        NSLog(@"启动失败，代码 %d", bootError);
     }
 #endif
 
@@ -200,20 +200,20 @@
 - (void)reportLaunchError:(int)code {
     NSString *reason;
     switch (code) {
-        case _ENOENT: reason = @"The executable or its required ELF interpreter is missing. Check the command and installed packages."; break;
-        case _ENOEXEC: reason = @"This file is not a supported ARM64 Linux executable or script."; break;
-        case _EACCES: reason = @"The executable cannot be read or executed. Check guest permissions."; break;
-        case _ENOMEM: reason = @"The runtime could not allocate enough memory."; break;
-        case _E2BIG: reason = @"The command and arguments exceed the 4 KiB launch limit."; break;
-        default: reason = @"The Linux runtime could not start this session. See diagnostics."; break;
+        case _ENOENT: reason = @"找不到可执行文件或其所需的 ELF 解释器。请检查命令和已安装的软件包。"; break;
+        case _ENOEXEC: reason = @"此文件不是受支持的 ARM64 Linux 可执行文件或脚本。"; break;
+        case _EACCES: reason = @"无法读取或执行该可执行文件。请检查客户机权限。"; break;
+        case _ENOMEM: reason = @"运行时无法分配足够的内存。"; break;
+        case _E2BIG: reason = @"命令和参数超过 4 KiB 的启动上限。"; break;
+        default: reason = @"Linux 运行时无法启动此会话。请查看诊断信息。"; break;
     }
-    [self showMessage:@"Launch failed" subtitle:[reason stringByAppendingFormat:@"\nRuntime error: %d", code]];
+    [self showMessage:@"启动失败" subtitle:[reason stringByAppendingFormat:@"\nRuntime error: %d", code]];
 }
 
 - (void)startNewSession {
 #ifdef LINUXRUNNER
     if (![LRRuntimeBridge isRunning]) {
-        [self showMessage:@"Environment unavailable" subtitle:[LRRuntimeBridge runtimeStatus]];
+        [self showMessage:@"环境不可用" subtitle:[LRRuntimeBridge runtimeStatus]];
         return;
     }
 #endif
@@ -250,7 +250,7 @@
         NSError *accountError = nil;
         NSArray<NSString *> *login = [LRRuntimeBridge defaultLinuxLoginCommand:&accountError];
         if (accountError) {
-            [LRRuntimeBridge logCategory:@"ACCOUNT" event:@"Selected login account unavailable; refusing root fallback"];
+            [LRRuntimeBridge logCategory:@"ACCOUNT" event:@"所选登录账户不可用；已拒绝回退到 root"];
             return _ENOENT;
         }
         if (login) command = login;
@@ -383,9 +383,9 @@ session_failed:
     if (self.runnerReportsExit) {
         // Keep the rendered output visible after a one-shot command exits.
         NSString *status = (code & 0x7f) ?
-            [NSString stringWithFormat:@"Process ended by signal %d%@", code & 0x7f,
-             (code & 0x7f) == 4 ? @" (unsupported instruction; see diagnostics)" : @""] :
-            [NSString stringWithFormat:@"Exit status: %d", (code >> 8) & 255];
+            [NSString stringWithFormat:@"进程因信号 %d 结束%@", code & 0x7f,
+             (code & 0x7f) == 4 ? @"（不支持的指令；请查看诊断）" : @""] :
+            [NSString stringWithFormat:@"退出状态：%d", (code >> 8) & 255];
         NSString *line = [NSString stringWithFormat:@"\r\n[%@]\r\n", status];
         NSData *data = [line dataUsingEncoding:NSUTF8StringEncoding];
         [self.sessionTerminal sendOutput:data.bytes length:(int)data.length];
@@ -405,8 +405,8 @@ session_failed:
 
 #if ISH_LINUX
 - (void)kernelPanicked:(NSNotification *)notif {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Linux runtime stopped" message:notif.userInfo[@"message"] preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Linux 运行时已停止" message:notif.userInfo[@"message"] preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 #endif
@@ -414,7 +414,7 @@ session_failed:
 - (void)showMessage:(NSString *)message subtitle:(NSString *)subtitle {
     dispatch_async(dispatch_get_main_queue(), ^{
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:message message:subtitle preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"OK"
+        [alert addAction:[UIAlertAction actionWithTitle:@"确定"
                                                   style:UIAlertActionStyleDefault
                                                 handler:nil]];
         [self presentViewController:alert animated:YES completion:nil];
@@ -430,7 +430,7 @@ session_failed:
 }
 
 - (void)_updateStyleFromPreferences:(BOOL)animated {
-    NSAssert(NSThread.isMainThread, @"This method needs to be called on the main thread");
+    NSAssert(NSThread.isMainThread, @"此方法必须在主线程调用");
     NSTimeInterval duration = animated ? 0.1 : 0;
     [UIView animateWithDuration:duration animations:^{
         self.view.backgroundColor = [[UIColor alloc] ish_initWithHexString:UserPreferences.shared.palette.backgroundColor];
@@ -551,7 +551,7 @@ session_failed:
     [self presentViewController:[LRNativeScreens terminalSettings] animated:YES completion:nil];
     return;
 #endif
-    UINavigationController *navigationController = [[UIStoryboard storyboardWithName:@"About" bundle:nil] instantiateInitialViewController];
+    UINavigationController *navigationController = [[UIStoryboard storyboardWithName:@"关于" bundle:nil] instantiateInitialViewController];
     if ([sender isKindOfClass:[UIGestureRecognizer class]]) {
         UIGestureRecognizer *recognizer = sender;
         if (recognizer.state == UIGestureRecognizerStateBegan) {
@@ -727,7 +727,7 @@ session_failed:
          [UIKeyCommand keyCommandWithInput:@","
                              modifierFlags:UIKeyModifierCommand
                                     action:@selector(showAbout:)
-                      discoverabilityTitle:@"Settings"]];
+                      discoverabilityTitle:@"设置"]];
     }
     return commands;
 }

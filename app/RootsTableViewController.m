@@ -73,7 +73,7 @@
 }
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    NSAssert(urls.count == 1, @"somehow picked multiple documents");
+    NSAssert(urls.count == 1, @"意外选中了多个文档");
     NSURL *url = urls.firstObject;
     NSString *fileName = url.lastPathComponent.stringByDeletingPathExtension;
     if ([fileName hasSuffix:@".tar"])
@@ -85,7 +85,7 @@
     }
 
     ProgressReportViewController *progressVC = [self.storyboard instantiateViewControllerWithIdentifier:@"progress"];
-    progressVC.title = [NSString stringWithFormat:@"Importing %@", name];
+    progressVC.title = [NSString stringWithFormat:@"正在导入 %@", name];
     [self presentViewController:progressVC animated:YES completion:nil];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -96,7 +96,7 @@
         dispatch_async(dispatch_get_main_queue(), ^{
             [progressVC dismissViewControllerAnimated:YES completion:^{
                 if (!success && error != nil)
-                    [self presentError:error title:@"Import failed"];
+                    [self presentError:error title:@"导入失败"];
             }];
         });
     });
@@ -125,7 +125,7 @@
     NSError *err;
     if (![Roots.instance renameRoot:self.rootName toName:newName error:&err]) {
         self.nameField.text = self.rootName;
-        [self presentError:err title:@"Rename failed"];
+        [self presentError:err title:@"重命名失败"];
         return;
     }
     self.rootName = newName;
@@ -144,7 +144,7 @@
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (section == 2) { // delete
         if (self.isDefaultRoot)
-            return @"This filesystem can't be deleted because it's currently mounted as the root.";
+            return @"此文件系统当前作为根系统挂载，无法删除。";
     }
     return [super tableView:tableView titleForFooterInSection:section];
 }
@@ -177,7 +177,7 @@
                                             attributes:nil
                                                  error:nil];
     ProgressReportViewController *progressVC = [self.storyboard instantiateViewControllerWithIdentifier:@"progress"];
-    progressVC.title = [NSString stringWithFormat:@"Exporting %@", self.rootName];
+    progressVC.title = [NSString stringWithFormat:@"正在导出 %@", self.rootName];
     [self presentViewController:progressVC animated:YES completion:nil];
 
     // witness the callback hell
@@ -188,7 +188,7 @@
             [progressVC dismissViewControllerAnimated:YES completion:^{
                 if (!success) {
                     if (err != nil)
-                        [self presentError:err title:@"Export failed"];
+                        [self presentError:err title:@"导出失败"];
                     return;
                 }
 
@@ -218,14 +218,14 @@
 - (void)deleteFilesystem {
     if (self.isDefaultRoot)
         return;
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Really delete?"
-                                                                   message:@"I can't be bothered to implement any undo or regret UI so this is irreversable."
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"确定删除？"
+                                                                   message:@"此操作无法撤销，请确认。"
                                                             preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Delete" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"删除" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
         NSError *error;
         if (![Roots.instance destroyRootNamed:self.rootName error:&error]) {
-            [self presentError:error title:@"Delete failed"];
+            [self presentError:error title:@"删除失败"];
         } else {
             [self.navigationController popViewControllerAnimated:YES];
         }

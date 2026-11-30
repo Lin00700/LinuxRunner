@@ -115,27 +115,27 @@ enum {
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
     switch (section) {
         case PreviewSection: return @"Preview";
-        case ColorSchemeSection: return @"Color Scheme";
+        case ColorSchemeSection: return @"配色方案";
         case CursorSection: return @"Cursor";
-        case StatusBarSection: return @"Status Bar";
+        case StatusBarSection: return @"状态栏";
         default: return nil;
     }
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     switch (section) {
-        case PreviewSection: return @"Change the color scheme used for the preview.";
+        case PreviewSection: return @"更改预览使用的配色方案。";
         default: return nil;
     }
 }
 
 - (NSString *)reuseIdentifierForIndexPath:(NSIndexPath *)indexPath {
     switch (indexPath.section) {
-        case PreviewSection: return @[@"Preview", @"Color Scheme Preview"][indexPath.row];
-        case MainSection: return @[@"Theme Name", @"Font", @"Font Size"][indexPath.row];
-        case ColorSchemeSection: return @"Color Scheme";
-        case CursorSection: return @[@"Cursor Style", @"Blink Cursor"][indexPath.row];
-        case StatusBarSection: return @"Status Bar";
+        case PreviewSection: return @[@"Preview", @"配色方案预览"][indexPath.row];
+        case MainSection: return @[@"主题名称", @"字体", @"字号"][indexPath.row];
+        case ColorSchemeSection: return @"配色方案";
+        case CursorSection: return @[@"光标样式", @"光标闪烁"][indexPath.row];
+        case StatusBarSection: return @"状态栏";
         default: return nil;
     }
 }
@@ -196,7 +196,7 @@ enum {
         case ColorSchemeSection:
             switch (indexPath.row) {
                 case 0:
-                    cell.textLabel.text = @"Match System";
+                    cell.textLabel.text = @"跟随系统";
                     break;
                 case 1:
                     cell.textLabel.text = @"Light";
@@ -224,7 +224,7 @@ enum {
         case MainSection:
             switch (indexPath.row) {
                 case 0: { // theme
-                    ThemesViewController *themesViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"Themes"];
+                    ThemesViewController *themesViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"Theme"];
                     [self.navigationController pushViewController:themesViewController animated:YES];
                     break;
                 }

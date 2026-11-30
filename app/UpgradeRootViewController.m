@@ -43,7 +43,7 @@
         self.upgradeButton.enabled = YES;
         [self printToTerminal:@"# /sbin/apk upgrade"];
     } else {
-        [self showAlertWithTitle:@"fuck" message:@"No update needed. If you're seeing this message, there's a bug."];
+        [self showAlertWithTitle:@"fuck" message:@"无需更新。如果看到此消息，说明存在错误。"];
     }
 }
 
@@ -60,7 +60,7 @@
     va_start(args, message);
     message = [[NSString alloc] initWithFormat:message arguments:args];
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
 }
 
@@ -74,14 +74,14 @@
     int code = [notif.userInfo[@"code"] intValue];
     [self printToTerminal:@"\n"];
     if (code != 0) {
-        [self printToTerminal:@"Upgrade failed with exit status %d.\nPlease send a bug report.\n", code];
+        [self printToTerminal:@"升级失败，退出状态 %d。\n请提交错误报告。\n", code];
     } else {
         lock(&pids_lock);
         current = pid_get_task(1); // pray
         unlock(&pids_lock);
         FsUpdateRepositories();
         current = NULL;
-        [self printToTerminal:@"Upgrade complete!\nIf anything that was working before stops working, please send a bug report.\n"];
+        [self printToTerminal:@"升级完成！\n如果之前可用的功能出现问题，请提交错误报告。\n"];
     }
     [self.terminal destroy];
     self.terminal = nil;
@@ -129,7 +129,7 @@
     [self printToTerminal:@"\n"];
     int err = [self startUpgrade];
     if (err < 0) {
-        [self showAlertWithTitle:@"Failed to start upgrade" message:@"error %d", err];
+        [self showAlertWithTitle:@"无法启动升级" message:@"错误 %d", err];
     }
 }
 

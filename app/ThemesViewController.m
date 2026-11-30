@@ -257,7 +257,7 @@ enum {
             completionHandler(YES);
         }]];
         if (indexPath.section == UserSection) {
-            [actions addObject:[UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"Delete" handler:^(UIContextualAction *action, UIView *sourceView, void (^completionHandler)(BOOL)) {
+            [actions addObject:[UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"删除" handler:^(UIContextualAction *action, UIView *sourceView, void (^completionHandler)(BOOL)) {
                 [self deleteUserThemeAtIndexPath:indexPath];
                 completionHandler(YES);
             }]];

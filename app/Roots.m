@@ -57,9 +57,9 @@ static NSString *kDefaultRoot = @"Default Root";
         NSError *error = nil;
         NSArray<NSString *> *rootNames = [NSFileManager.defaultManager contentsOfDirectoryAtPath:RootsDir().path error:&error];
 #ifdef LINUXRUNNER
-        if (error) { self.initializationError = error; self.roots = [NSMutableOrderedSet new]; LRBootEvent("root directory unavailable"); return self; }
+        if (error) { self.initializationError = error; self.roots = [NSMutableOrderedSet new]; LRBootEvent("根目录不可用"); return self; }
 #else
-        NSAssert(error == nil, @"couldn't list roots: %@", error);
+        NSAssert(error == nil, @"无法列出系统：%@", error);
 #endif
         self.roots = [[NSMutableOrderedSet alloc] initWithArray:rootNames ?: @[]];
         if (!self.roots.count) {
@@ -71,9 +71,9 @@ static NSString *kDefaultRoot = @"Default Root";
                             progressReporter:nil]) {
 #ifdef LINUXRUNNER
                 self.initializationError = error ?: [NSError errorWithDomain:NSPOSIXErrorDomain code:EIO userInfo:nil];
-                LRBootEvent("rootfs import failed"); return self;
+                LRBootEvent("rootfs 导入失败"); return self;
 #else
-                NSAssert(NO, @"failed to import default root, error %@", error);
+                NSAssert(NO, @"导入默认系统失败，错误 %@", error);
 #endif
             }
             _wantsVersionFile = YES;
@@ -117,7 +117,7 @@ static NSString *kDefaultRoot = @"Default Root";
     [NSFileProviderManager getDomainsWithCompletionHandler:^(NSArray<NSFileProviderDomain *> *domains, NSError *error) {
         void (^onError)(NSError *error) = ^(NSError *error) {
             if (error != nil)
-                NSLog(@"error adjusting domains: %@", error);
+                NSLog(@"调整域失败：%@", error);
         };
         onError(error);
         NSMutableOrderedSet<NSString *> *missingRoots = [self.roots mutableCopy];
@@ -179,7 +179,7 @@ static void root_import_progress_callback(void *cookie, double progress, const c
 #ifdef LINUXRUNNER
     if (!validRunnerRoot(name) || [self.roots containsObject:name]) {
         if (error) *error = [NSError errorWithDomain:@"dev.linuxrunner.rootfs" code:EINVAL
-            userInfo:@{NSLocalizedDescriptionKey:@"Invalid or duplicate environment root identifier."}];
+            userInfo:@{NSLocalizedDescriptionKey:@"环境系统标识无效或重复。"}];
         return NO;
     }
     // Protect every importer, including the retained upstream filesystem UI.
@@ -200,7 +200,7 @@ static void root_import_progress_callback(void *cookie, double progress, const c
             ![manifest[@"sourceImageSHA256"] isEqual:metadata[@"sourceImageSHA256"]] ||
             !pinnedBytes || pinnedBytes > 6ULL * 1024 * 1024 * 1024) {
             if (error) *error = [NSError errorWithDomain:@"dev.linuxrunner.rootfs" code:EINVAL
-                userInfo:@{NSLocalizedDescriptionKey:@"The SteamOS archive must match this app's prepared image manifest."}];
+                userInfo:@{NSLocalizedDescriptionKey:@"SteamOS 归档必须与此应用的预置镜像清单一致。"}];
             return NO;
         }
         maximumBytes = pinnedBytes;
@@ -212,7 +212,7 @@ static void root_import_progress_callback(void *cookie, double progress, const c
         [attributes[NSURLFileSizeKey] unsignedLongLongValue] > maximumBytes ||
         (pinnedBytes && [attributes[NSURLFileSizeKey] unsignedLongLongValue] != pinnedBytes)) {
         if (error) *error = [NSError errorWithDomain:@"dev.linuxrunner.rootfs" code:EINVAL
-            userInfo:@{NSLocalizedDescriptionKey:pinnedBytes ? @"Select the prepared SteamOS archive with the expected size." : @"Select a regular rootfs archive up to 512 MiB."}];
+            userInfo:@{NSLocalizedDescriptionKey:pinnedBytes ? @"请选择大小符合预期的预置 SteamOS 归档。" : @"请选择不超过 512 MiB 的普通 rootfs 归档。"}];
         return NO;
     }
     NSURL *verifiedArchive = [NSFileManager.defaultManager.temporaryDirectory
@@ -244,7 +244,7 @@ static void root_import_progress_callback(void *cookie, double progress, const c
         }
         if (ioError) break;
         CC_SHA256_Update(&hash, buffer, (CC_LONG)count);
-        [progress updateProgress:maximumBytes ? .2 * (double)copied / maximumBytes : 0 message:@"Copying and verifying the selected filesystem"];
+        [progress updateProgress:maximumBytes ? .2 * (double)copied / maximumBytes : 0 message:@"正在复制并校验所选文件系统"];
     }
     if (input >= 0) close(input);
     if (output >= 0 && close(output) < 0 && !ioError) ioError = errno;
@@ -255,11 +255,11 @@ static void root_import_progress_callback(void *cookie, double progress, const c
         [NSFileManager.defaultManager removeItemAtURL:verifiedArchive error:nil];
         if (error) *error = cancelled ? [NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil] :
             [NSError errorWithDomain:@"dev.linuxrunner.rootfs" code:ioError ?: EINVAL
-            userInfo:@{NSLocalizedDescriptionKey:ioError ? [NSString stringWithFormat:@"The filesystem could not be copied: %s", strerror(ioError)] : @"Rootfs integrity verification failed. The archive differs from its installation manifest."}];
+            userInfo:@{NSLocalizedDescriptionKey:ioError ? [NSString stringWithFormat:@"无法复制文件系统：%s", strerror(ioError)] : @"Rootfs 完整性校验失败。归档与安装清单不一致。"}];
         return NO;
     }
 #endif
-    NSAssert(![self.roots containsObject:name], @"root already exists: %@", name);
+    NSAssert(![self.roots containsObject:name], @"系统已存在：%@", name);
     struct fakefsify_error fs_err;
     NSURL *destination = [self rootUrl:name];
     NSURL *tempDestination = [NSFileManager.defaultManager.temporaryDirectory
@@ -332,7 +332,7 @@ static void root_stream_progress_callback(void *cookie, double progress, const c
 - (BOOL)importRootFromStream:(int)descriptor name:(NSString *)name metadata:(NSDictionary *)metadata error:(NSError **)error progressReporter:(id<ProgressReporter> _Nullable)progress {
     if (!validRunnerRoot(name) || [self.roots containsObject:name] || descriptor < 0) {
         if (error) *error = [NSError errorWithDomain:@"dev.linuxrunner.rootfs" code:EINVAL
-            userInfo:@{NSLocalizedDescriptionKey:@"Invalid or duplicate environment root identifier."}];
+            userInfo:@{NSLocalizedDescriptionKey:@"环境系统标识无效或重复。"}];
         return NO;
     }
     struct fakefsify_error fs_err;
@@ -350,7 +350,7 @@ static void root_stream_progress_callback(void *cookie, double progress, const c
         if (error) {
             *error = fs_err.type == ERR_CANCELLED ? [NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil] :
                 [NSError errorWithDomain:fs_err.type == ERR_SQLITE ? @"SQLite" : NSPOSIXErrorDomain code:fs_err.code
-                    userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"%s, line %d", fs_err.message ?: "import failed", fs_err.line]}];
+                    userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"%s, line %d", fs_err.message ?: "导入失败", fs_err.line]}];
         }
         free(fs_err.message);
         [NSFileManager.defaultManager removeItemAtURL:tempDestination error:nil];
@@ -369,7 +369,7 @@ static void root_stream_progress_callback(void *cookie, double progress, const c
 #endif
 
 - (BOOL)exportRootNamed:(NSString *)name toArchive:(NSURL *)archive error:(NSError **)error progressReporter:(id<ProgressReporter> _Nullable)progress {
-    NSAssert([self.roots containsObject:name], @"trying to export a root that doesn't exist: %@", name);
+    NSAssert([self.roots containsObject:name], @"尝试导出不存在的系统：%@", name);
     struct fakefsify_error fs_err;
     if (!fakefs_export([self rootUrl:name].fileSystemRepresentation,
                        archive.fileSystemRepresentation,
@@ -392,15 +392,15 @@ static void root_stream_progress_callback(void *cookie, double progress, const c
 - (BOOL)destroyRootNamed:(NSString *)name error:(NSError **)error {
 #ifdef LINUXRUNNER
     if (!validRunnerRoot(name) || ![self.roots containsObject:name]) {
-        if (error) *error = [NSError errorWithDomain:NSPOSIXErrorDomain code:EINVAL userInfo:@{NSLocalizedDescriptionKey:@"Invalid or missing distribution."}];
+        if (error) *error = [NSError errorWithDomain:NSPOSIXErrorDomain code:EINVAL userInfo:@{NSLocalizedDescriptionKey:@"发行版无效或缺失。"}];
         return NO;
     }
 #endif
     if ([name isEqualToString:self.defaultRoot]) {
-        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"Cannot delete the default filesystem"}];
+        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"无法删除默认文件系统"}];
         return NO;
     }
-    NSAssert([self.roots containsObject:name], @"root does not exist: %@", name);
+    NSAssert([self.roots containsObject:name], @"系统不存在：%@", name);
     if (![NSFileManager.defaultManager removeItemAtURL:[self rootUrl:name] error:error])
         return NO;
     void (^removeRoot)(void) = ^{ [[self mutableOrderedSetValueForKey:@"roots"] removeObject:name]; };
@@ -412,27 +412,27 @@ static void root_stream_progress_callback(void *cookie, double progress, const c
 #ifdef LINUXRUNNER
     if (!validRunnerRoot(newName)) {
         if (error) *error = [NSError errorWithDomain:@"dev.linuxrunner.rootfs" code:EINVAL
-            userInfo:@{NSLocalizedDescriptionKey:@"Invalid filesystem name. Use a single name without path separators."}];
+            userInfo:@{NSLocalizedDescriptionKey:@"文件系统名称无效。请使用不含路径分隔符的单一名称。"}];
         return NO;
     }
 #endif
     if (name.length == 0) {
-        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"Filesystem name can't be empty"}];
+        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"文件系统名称不能为空"}];
         return NO;
     }
     if ([name containsString:@"/"]) {
-        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"Filesystem name can't contain /"}];
+        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"文件系统名称不能包含 /"}];
         return NO;
     }
     if ([name isEqualToString:@"."] || [name isEqualToString:@".."]) {
-        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"Filesystem name can't be . or .."}];
+        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"文件系统名称不能是 . 或 .."}];
         return NO;
     }
     if ([name isEqualToString:self.defaultRoot]) {
-        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"Cannot rename the default filesystem"}];
+        *error = [NSError errorWithDomain:@"ios-linuxkit" code:0 userInfo:@{NSLocalizedDescriptionKey: @"无法重命名默认文件系统"}];
         return NO;
     }
-    NSAssert([self.roots containsObject:name], @"root does not exist: %@", name);
+    NSAssert([self.roots containsObject:name], @"系统不存在：%@", name);
     
     if (![NSFileManager.defaultManager moveItemAtURL:[self rootUrl:name] toURL:[self rootUrl:newName] error:error])
         return NO;

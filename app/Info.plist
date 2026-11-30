@@ -45,7 +45,7 @@
 	<key>LinuxRunnerSourceCommit</key>
 	<string>$(LINUXRUNNER_SOURCE_COMMIT)</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Connect Arduino, ESP32 and other boards that offer a Bluetooth serial (UART) link, so Linux programs can use them as /dev/ttyBLE serial ports.</string>
+	<string>连接提供蓝牙串口（UART）的 Arduino、ESP32 等开发板，让 Linux 程序可以把它们当作 /dev/ttyBLE 串口使用。</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_remotepairing._tcp</string>
@@ -54,15 +54,15 @@
 		<string>_webdav._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Linux programs can take a photo with the iphone photo command; you take each photo yourself.</string>
+	<string>Linux 程序可以通过 iphone photo 命令拍照；每张照片都由你亲自拍摄。</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Allow Linux applications to connect to computers and services on your local network, and pair LinuxRunner with this device for JIT.</string>
+	<string>允许 Linux 应用连接本地网络中的电脑和服务，并让 LinuxRunner 与本设备配对以使用 JIT。</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Linux programs you run (/dev/location) can read your location, and "Keep Linux Running in Background" uses a coarse location session so Linux keeps running while you use other apps. Your location is not stored or sent by LinuxRunner.</string>
+	<string>你运行的 Linux 程序（/dev/location）可以读取你的位置；“在后台保持 Linux 运行”会使用粗略定位会话，让你在使用其他 App 时 Linux 继续运行。LinuxRunner 不会保存或发送你的位置。</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Linux programs you run (/dev/location) can read your location, and "Keep Linux Running in Background" uses a coarse location session so Linux keeps running while you use other apps. Your location is not stored or sent by LinuxRunner.</string>
+	<string>你运行的 Linux 程序（/dev/location）可以读取你的位置；“在后台保持 Linux 运行”会使用粗略定位会话，让你在使用其他 App 时 Linux 继续运行。LinuxRunner 不会保存或发送你的位置。</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Linux programs you run (/dev/location) can read your location, and "Keep Linux Running in Background" uses a coarse location session so Linux keeps running while you use other apps. Your location is not stored or sent by LinuxRunner.</string>
+	<string>你运行的 Linux 程序（/dev/location）可以读取你的位置；“在后台保持 Linux 运行”会使用粗略定位会话，让你在使用其他 App 时 Linux 继续运行。LinuxRunner 不会保存或发送你的位置。</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>dev.linuxrunner.scene</string>

@@ -11,17 +11,17 @@
 // IMPORTANT: If you add a constant here and expose it via UserPreferences,
 // consider if it also needs to be exposed as a friendly preference and included
 // in the KVO list below. (In most circumstances, the answer is "yes".)
-static NSString *const kPreferenceCapsLockMappingKey = @"Caps Lock Mapping";
-static NSString *const kPreferenceOptionMappingKey = @"Option Mapping";
-static NSString *const kPreferenceBacktickEscapeKey = @"Backtick Mapping Escape";
-static NSString *const kPreferenceHideExtraKeysWithExternalKeyboardKey = @"Hide Extra Keys With External Keyboard";
-static NSString *const kPreferenceOverrideControlSpaceKey = @"Override Control Space";
-static NSString *const kPreferenceFontFamilyKey = @"Font Family";
+static NSString *const kPreferenceCapsLockMappingKey = @"Caps Lock 映射";
+static NSString *const kPreferenceOptionMappingKey = @"Option 键映射";
+static NSString *const kPreferenceBacktickEscapeKey = @"反引号映射为 Escape";
+static NSString *const kPreferenceHideExtraKeysWithExternalKeyboardKey = @"连接外接键盘时隐藏额外按键";
+static NSString *const kPreferenceOverrideControlSpaceKey = @"覆盖 Ctrl-空格";
+static NSString *const kPreferenceFontFamilyKey = @"字体";
 static NSString *const kPreferenceFontSizeKey = @"Font Size";
 static NSString *const kPreferenceThemeKey = @"ModernTheme";
-static NSString *const kPreferenceDisableDimmingKey = @"Disable Dimming";
-NSString *const kPreferenceLaunchCommandKey = @"Init Command";
-NSString *const kPreferenceBootCommandKey = @"Boot Command";
+static NSString *const kPreferenceDisableDimmingKey = @"禁用变暗";
+NSString *const kPreferenceLaunchCommandKey = @"初始命令";
+NSString *const kPreferenceBootCommandKey = @"启动命令";
 static NSString *const kPreferenceCursorStyleKey = @"Cursor Style";
 static NSString *const kPreferenceBlinkCursorKey = @"Blink Cursor";
 NSString *const kPreferenceHideStatusBarKey = @"Status Bar";
@@ -438,7 +438,7 @@ bool (*remove_user_default)(const char *name);
         case ColorSchemeAlwaysDark:
             return self.theme.darkPalette;
         default:
-            NSAssert(NO, @"invalid color scheme");
+            NSAssert(NO, @"无效的配色方案");
         case ColorSchemeAlwaysLight:
             return self.theme.lightPalette;
     }
@@ -531,7 +531,7 @@ bool (*remove_user_default)(const char *name);
         case CursorStyleUnderline:
             return @"UNDERLINE";
         default:
-            NSAssert(NO, @"Invalid cursor style");
+            NSAssert(NO, @"无效的光标样式");
             return nil;
     }
 }

@@ -37,42 +37,42 @@ struct ModesView: View {
     private let refreshTimer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
     static let modes: [LRMode] = [
-        LRMode(id: "agent", title: "Agent Mode", tagline: "AI coding agents in your Linux terminal",
+        LRMode(id: "agent", title: "智能代理模式", tagline: "在 Linux 终端里运行 AI 编程代理",
                symbol: "sparkles", colors: [Color(red: 0.85, green: 0.45, blue: 0.25), .pink], installMode: "mode-agent"),
-        LRMode(id: "rdp", title: "RDP Mode", tagline: "Use this desktop from a PC or Mac",
+        LRMode(id: "rdp", title: "RDP 模式", tagline: "从 PC 或 Mac 使用这个桌面",
                symbol: "display.2", colors: [.blue, .indigo], installMode: "mode-rdp"),
-        LRMode(id: "ssh", title: "SSH Mode", tagline: "Terminal, VS Code Remote and file transfer",
+        LRMode(id: "ssh", title: "SSH 模式", tagline: "终端、VS Code 远程开发和文件传输",
                symbol: "terminal.fill", colors: [.green, .teal], installMode: "mode-ssh"),
-        LRMode(id: "liftoff", title: "Liftoff", tagline: "Build web apps and preview them in Safari",
+        LRMode(id: "liftoff", title: "Liftoff", tagline: "开发网页应用并在 Safari 中预览",
                symbol: "paperplane.fill", colors: [.purple, .orange], installMode: "mode-liftoff"),
-        LRMode(id: "pocket", title: "Pocket Cloud", tagline: "Your iPhone as a Wi-Fi file server",
+        LRMode(id: "pocket", title: "口袋云", tagline: "把 iPhone 当作 Wi-Fi 文件服务器",
                symbol: "externaldrive.fill.badge.wifi", colors: [.cyan, .blue], installMode: "mode-pocket"),
-        LRMode(id: "tailscale", title: "Tailscale", tagline: "Reach your modes from anywhere, privately",
+        LRMode(id: "tailscale", title: "Tailscale", tagline: "随处私密访问你的各种模式",
                symbol: "point.3.connected.trianglepath.dotted", colors: [Color(red: 0.25, green: 0.25, blue: 0.3), Color(red: 0.45, green: 0.45, blue: 0.55)], installMode: "mode-tailscale"),
-        LRMode(id: "arcadia", title: "Arcadia", tagline: "A retro game lab with RetroArch",
+        LRMode(id: "arcadia", title: "Arcadia", tagline: "用 RetroArch 搭建怀旧游戏实验室",
                symbol: "gamecontroller.fill", colors: [.pink, .purple], installMode: "mode-arcadia"),
     ]
 
     /// Self-hosted servers (Settings › Modes › Self-Hosting): real upstream
     /// builds, run as the Linux user, each on its own port.
     static let services: [LRMode] = [
-        LRMode(id: "jellyfin", title: "Jellyfin", tagline: "Stream your films, shows and music",
+        LRMode(id: "jellyfin", title: "Jellyfin", tagline: "串流你的电影、剧集和音乐",
                symbol: "play.tv.fill", colors: [Color(red: 0.45, green: 0.3, blue: 0.85), Color(red: 0.0, green: 0.6, blue: 0.9)], installMode: "mode-jellyfin"),
-        LRMode(id: "audiobookshelf", title: "Audiobookshelf", tagline: "Audiobooks and podcasts, with progress sync",
+        LRMode(id: "audiobookshelf", title: "Audiobookshelf", tagline: "有声书和播客，支持进度同步",
                symbol: "books.vertical.fill", colors: [Color(red: 0.95, green: 0.6, blue: 0.2), Color(red: 0.75, green: 0.35, blue: 0.2)], installMode: "mode-audiobookshelf"),
-        LRMode(id: "codeserver", title: "Code Server", tagline: "VS Code in Safari, running on this iPhone",
+        LRMode(id: "codeserver", title: "Code Server", tagline: "在 Safari 中运行在这台 iPhone 上的 VS Code",
                symbol: "chevron.left.forwardslash.chevron.right", colors: [Color(red: 0.0, green: 0.48, blue: 0.8), Color(red: 0.13, green: 0.6, blue: 0.95)], installMode: "mode-codeserver"),
-        LRMode(id: "plex", title: "Plex Media Server", tagline: "Your media library for Plex apps",
+        LRMode(id: "plex", title: "Plex Media Server", tagline: "为 Plex 应用提供你的媒体库",
                symbol: "play.rectangle.on.rectangle.fill", colors: [Color(red: 0.9, green: 0.63, blue: 0.05), Color(red: 0.75, green: 0.45, blue: 0.0)], installMode: "mode-plex"),
-        LRMode(id: "filebrowser", title: "File Browser", tagline: "Manage your Linux files from any browser",
+        LRMode(id: "filebrowser", title: "File Browser", tagline: "从任意浏览器管理你的 Linux 文件",
                symbol: "folder.fill.badge.gearshape", colors: [.teal, .cyan], installMode: "mode-filebrowser"),
-        LRMode(id: "syncthing", title: "Syncthing", tagline: "Keep folders in sync with your computers",
+        LRMode(id: "syncthing", title: "Syncthing", tagline: "让文件夹与你的电脑保持同步",
                symbol: "arrow.triangle.2.circlepath.circle.fill", colors: [Color(red: 0.1, green: 0.55, blue: 0.85), .blue], installMode: "mode-syncthing"),
-        LRMode(id: "pihole", title: "Pi-hole", tagline: "Block ads and trackers for your whole Wi-Fi",
+        LRMode(id: "pihole", title: "Pi-hole", tagline: "为整个 Wi-Fi 网络拦截广告和跟踪器",
                symbol: "shield.lefthalf.filled", colors: [Color(red: 0.6, green: 0.0, blue: 0.1), Color(red: 0.85, green: 0.15, blue: 0.2)], installMode: "mode-pihole"),
     ]
     static let servicePorts = ["jellyfin": "8096", "audiobookshelf": "13378", "filebrowser": "8082", "syncthing": "8384", "codeserver": "8090", "plex": "32400", "pihole": "8053"]
-    static let serviceFolders = ["jellyfin": "Media", "audiobookshelf": "Audiobooks", "filebrowser": "", "syncthing": "Sync", "pocket": "Pocket Cloud", "codeserver": "Projects", "plex": "Media"]
+    static let serviceFolders = ["jellyfin": "Media", "audiobookshelf": "Audiobooks", "filebrowser": "", "syncthing": "Sync", "pocket": "口袋云", "codeserver": "Projects", "plex": "Media"]
     private func isService(_ mode: LRMode) -> Bool { Self.servicePorts[mode.id] != nil }
     private func folder(_ mode: LRMode) -> String {
         UserDefaults.standard.string(forKey: "LinuxRunnerModes.folder.\(mode.id)") ?? Self.serviceFolders[mode.id] ?? ""
@@ -83,21 +83,21 @@ struct ModesView: View {
             VStack(alignment: .leading, spacing: 16) {
                 hero
                 if !running {
-                    notice("Start Linux on the Home screen to install or use a mode.", symbol: "power", color: .orange)
+                    notice("请先在主屏幕启动 Linux，然后安装或使用模式。", symbol: "power", color: .orange)
                 }
                 ForEach(Self.modes) { mode in card(mode) }
-                Text("Self-Hosting").font(.title3.weight(.bold)).padding(.top, 8).padding(.horizontal, 4)
-                Text("Media, books and file servers for your home network. They run while LinuxRunner is open, or in the background when Keep Linux Running in Background is on; iOS can still pause them.")
+                Text("自托管").font(.title3.weight(.bold)).padding(.top, 8).padding(.horizontal, 4)
+                Text("为家庭网络提供媒体、有声书和文件服务器。LinuxRunner 打开时它们会运行；开启“在后台保持 Linux 运行”后也会在后台运行，但 iOS 仍可能暂停它们。")
                     .font(.footnote).foregroundColor(.secondary).padding(.horizontal, 4).fixedSize(horizontal: false, vertical: true)
                 ServerModeCard()
                 ForEach(Self.services) { mode in card(mode) }
-                Text("Modes are off until you start them and stop when Linux stops. Installs use \(DesktopCatalog.distributionName(DesktopCatalog.activeDistribution()))'s own packages (network needed once). Network modes are reachable only by devices on the same Wi-Fi while LinuxRunner is open or running in the background.")
+                Text("各种模式在你启动前不会运行，Linux 停止时也会停止。安装使用 \(DesktopCatalog.distributionName(DesktopCatalog.activeDistribution())) 自带的软件包（需要联网一次）。网络模式仅在 LinuxRunner 打开或在后台运行时，可被同一 Wi-Fi 下的设备访问。")
                     .font(.footnote).foregroundColor(.secondary).padding(.horizontal, 4)
             }
             .padding(16)
         }
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
-        .navigationTitle("Modes")
+        .navigationTitle("模式")
         .onAppear { refresh(runStatus: true) }
         .onReceive(refreshTimer) { _ in ticks += 1; refresh(runStatus: ticks % 3 == 0 && busy == nil) }
         .fullScreenCover(item: $terminal, onDismiss: { refresh(runStatus: true) }) { item in TerminalScreen(controller: item.controller) }
@@ -107,26 +107,26 @@ struct ModesView: View {
                     Section {
                         HStack(spacing: 4) {
                             Text("~/").foregroundColor(.secondary)
-                            TextField(Self.serviceFolders[mode.id].map { $0.isEmpty ? "Whole home" : $0 } ?? "", text: $folderText)
+                            TextField(Self.serviceFolders[mode.id].map { $0.isEmpty ? "整个主目录" : $0 } ?? "", text: $folderText)
                                 .autocapitalization(.none).disableAutocorrection(true)
                         }
                     } footer: {
-                        Text("A folder inside your Linux home, for example Media or Music/Films, or an external drive shared in Settings › File Sharing (/mnt/…). Home folders are created if missing; used the next time \(mode.title) starts.")
+                        Text("Linux 主目录中的一个文件夹，例如 Media 或 Music/Films，或在“设置 › 文件共享”中共享的外接磁盘（/mnt/…）。主目录中的文件夹不存在时会自动创建；在下次启动 \(mode.title) 时使用。")
                     }
                     let drives = LRRuntimeBridge.sharedFolders().compactMap { $0["mountPoint"] }
                     if !drives.isEmpty {
-                        Section("External Drives and Shared Folders") {
+                        Section("外接磁盘与共享文件夹") {
                             ForEach(drives, id: \.self) { mount in
                                 Button { folderText = mount } label: { Label(mount, systemImage: "externaldrive.fill") }
                             }
                         }
                     }
                 }
-                .navigationTitle("Folder").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle("文件夹").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { folderEditor = nil } }
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { folderEditor = nil } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
+                        Button("保存") {
                             let external = folderText.hasPrefix("/mnt/")
                             let clean = external ? folderText.trimmingCharacters(in: .whitespaces) : folderText.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
                             let valid = !clean.contains("..") && clean.allSatisfy { $0.isLetter || $0.isNumber || " ._/-".contains($0) } && clean.allSatisfy(\.isASCII)
@@ -138,14 +138,14 @@ struct ModesView: View {
             }
         }
         .alert("Uninstall \(confirmUninstall?.title ?? "")?", isPresented: Binding(get: { confirmUninstall != nil }, set: { if !$0 { confirmUninstall = nil } })) {
-            Button("Cancel", role: .cancel) { }
-            Button("Uninstall", role: .destructive) { if let mode = confirmUninstall { command(["uninstall", mode.id], mode) } }
-        } message: { Text("Removes the server program. Your media, libraries, settings and the folders in your home stay, so installing again picks up where you left off.") }
+            Button("取消", role: .cancel) { }
+            Button("卸载", role: .destructive) { if let mode = confirmUninstall { command(["uninstall", mode.id], mode) } }
+        } message: { Text("移除服务器程序。你的媒体、资料库、设置和主目录中的文件夹都会保留，再次安装时可继续使用。") }
         .sheet(item: $logMode) { mode in
             NavigationView {
                 ScrollView { Text(LRRuntimeBridge.modesLog(mode.id)).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding() }
                     .navigationTitle("\(mode.title) Log").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { logMode = nil } } }
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { logMode = nil } } }
             }
         }
     }
@@ -163,8 +163,8 @@ struct ModesView: View {
             }
             .frame(width: 84, height: 64)
             VStack(alignment: .leading, spacing: 4) {
-                Text("LinuxRunner Modes").font(.title3.weight(.bold))
-                Text("Turn \(DesktopCatalog.distributionName(DesktopCatalog.activeDistribution())) into an AI workstation, a remote desktop, a web lab, a file server or a retro console, only when you want.")
+                Text("LinuxRunner 模式").font(.title3.weight(.bold))
+                Text("需要时把 \(DesktopCatalog.distributionName(DesktopCatalog.activeDistribution())) 变成 AI 工作站、远程桌面、网页实验室、文件服务器或怀旧游戏机。")
                     .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -188,11 +188,11 @@ struct ModesView: View {
     private func failed(_ mode: LRMode) -> Bool { status[mode.id] == "failed" }
 
     private func pill(_ mode: LRMode) -> (String, Color) {
-        if installing == mode.id { return ("Installing", .orange) }
-        if active(mode) { return ("Running", .green) }
-        if failed(mode) { return ("Stopped with an error", .orange) }
-        if installed(mode) { return ("Ready", .accentColor) }
-        return ("Not installed", .secondary)
+        if installing == mode.id { return ("正在安装", .orange) }
+        if active(mode) { return ("运行中", .green) }
+        if failed(mode) { return ("因错误而停止", .orange) }
+        if installed(mode) { return ("就绪", .accentColor) }
+        return ("未安装", .secondary)
     }
 
     @ViewBuilder private func card(_ mode: LRMode) -> some View {
@@ -214,12 +214,12 @@ struct ModesView: View {
             if installing == mode.id {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text(progress ?? "Starting").font(.footnote).foregroundColor(.secondary).lineLimit(2)
+                    Text(progress ?? "正在启动").font(.footnote).foregroundColor(.secondary).lineLimit(2)
                 }
             }
             if let message = failure[mode.id] { notice(message, symbol: "exclamationmark.triangle.fill", color: .orange) }
             actions(mode)
-            LRMoreInfo(title: "How it works") { Text(help(mode)) }
+            LRMoreInfo(title: "工作原理") { Text(help(mode)) }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -246,20 +246,20 @@ struct ModesView: View {
             }
         case "rdp" where active(mode):
             connectionBox(rows: [("Computer", "\(Self.wifiAddress() ?? "iPhone Wi-Fi address"):\(status["rdp.port"] ?? "3389")"),
-                                 ("Password", LRRuntimeBridge.desktopSessionPassword() ?? "Open the desktop first")])
-            Text("Connect with any Remote Desktop app, then type this password on the LinuxRunner login screen that appears (leave the app's own user name and password empty). It changes every time the desktop starts.")
+                                 ("密码", LRRuntimeBridge.desktopSessionPassword() ?? "请先打开桌面")])
+            Text("用任意远程桌面应用连接，然后在出现的 LinuxRunner 登录界面输入此密码（应用自身的用户名和密码留空）。每次启动桌面时密码都会变化。")
                 .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
         case "rdp" where installed(mode) && status["desktop"] != "running":
-            notice("Open Desktop first; RDP Mode shares the desktop that is running.", symbol: "macwindow", color: .blue)
+            notice("请先打开桌面；RDP 模式共享正在运行的桌面。", symbol: "macwindow", color: .blue)
         case "ssh" where active(mode):
             let user = LRRuntimeBridge.defaultLinuxUser()
             connectionBox(rows: [("Command", "ssh -p \(status["ssh.port"] ?? "2222") \(user == "root" || user.isEmpty ? "user" : user)@\(Self.wifiAddress() ?? "iPhone-IP")"),
-                                 ("Password", "Your Linux user's password")])
+                                 ("密码", "你的 Linux 用户密码")])
         case "liftoff" where active(mode):
             let port = status["liftoff.port"] ?? "8080"
             let lan = "http://\(Self.wifiAddress() ?? "iPhone-IP"):\(port)"
             HStack(alignment: .top, spacing: 12) {
-                connectionBox(rows: [("This iPhone", "http://localhost:\(port)"), ("Wi-Fi", lan)])
+                connectionBox(rows: [("这台 iPhone", "http://localhost:\(port)"), ("Wi-Fi", lan)])
                 if let qr = Self.qrCode(lan) {
                     Image(uiImage: qr).interpolation(.none).resizable().frame(width: 84, height: 84)
                         .padding(6).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
@@ -269,25 +269,25 @@ struct ModesView: View {
         case "pocket" where active(mode):
             let ip = Self.wifiAddress() ?? "iPhone-IP"
             if status["pocket_smb"] == "running" {
-                Text("Finder, Windows and Files (SMB)").font(.caption.weight(.semibold)).foregroundColor(.secondary)
-                connectionBox(rows: [("Server", "smb://\(ip)"), ("User", status["pocket_smb.user"] ?? "your Linux user"), ("Password", status["pocket.password"] ?? "…")])
+                Text("Finder、Windows 和“文件”（SMB）").font(.caption.weight(.semibold)).foregroundColor(.secondary)
+                connectionBox(rows: [("Server", "smb://\(ip)"), ("User", status["pocket_smb.user"] ?? "你的 Linux 用户"), ("密码", status["pocket.password"] ?? "…")])
             }
-            Text("Web browser and WebDAV apps").font(.caption.weight(.semibold)).foregroundColor(.secondary)
+            Text("网页浏览器和 WebDAV 应用").font(.caption.weight(.semibold)).foregroundColor(.secondary)
             connectionBox(rows: [("Address", "http://\(ip):\(status["pocket.port"] ?? "8081")"),
                                  ("User", status["pocket.user"] ?? "linuxrunner"),
-                                 ("Password", status["pocket.password"] ?? "…")])
+                                 ("密码", status["pocket.password"] ?? "…")])
             HStack(spacing: 8) {
                 metric("folder", Self.folderLabel((status["pocket.folder"] ?? folder(mode)).replacingOccurrences(of: "+", with: " ")))
                 metric("internaldrive", Self.freeSpace().map { "\($0) free" } ?? "–")
             }
             Button { _ = LRRuntimeBridge.modesCommand(["pocket-password"]); command(["start", mode.id], mode) } label: {
-                Label("New Password", systemImage: "key.fill").font(.caption)
+                Label("新密码", systemImage: "key.fill").font(.caption)
             }.buttonStyle(.borderless)
         case "pocket" where installed(mode):
             Button { folderText = folder(mode); folderEditor = mode } label: {
                 HStack {
                     Image(systemName: "folder").foregroundColor(.secondary)
-                    Text("Shared folder").font(.footnote).foregroundColor(.secondary)
+                    Text("共享文件夹").font(.footnote).foregroundColor(.secondary)
                     Spacer()
                     Text(Self.folderLabel(folder(mode))).font(.footnote.weight(.semibold)).foregroundColor(.primary)
                     Image(systemName: "pencil").font(.caption).foregroundColor(.secondary)
@@ -301,7 +301,7 @@ struct ModesView: View {
                 let ip = status["tailscale_net.ip"] ?? ""
                 let running = (Self.modes + Self.services).filter { active($0) && $0.id != "tailscale" }
                 if !running.isEmpty {
-                    Text("From any device in your tailnet").font(.caption.weight(.semibold)).foregroundColor(.secondary)
+                    Text("从 tailnet 中的任意设备").font(.caption.weight(.semibold)).foregroundColor(.secondary)
                     connectionBox(rows: running.compactMap { m in
                         guard let port = status["\(m.id).port"] ?? Self.servicePorts[m.id] else { return nil }
                         return (m.title, m.id == "ssh" ? "ssh -p \(port) \(ip)" : m.id == "pocket" ? "smb://\(ip)" : "http://\(ip):\(port)")
@@ -309,11 +309,11 @@ struct ModesView: View {
                 }
             } else if let url = status["tailscale_net.url"].flatMap(URL.init(string:)) {
                 Button { UIApplication.shared.open(url) } label: {
-                    Label("Sign In to Tailscale", systemImage: "person.badge.key.fill").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 10)
+                    Label("登录 Tailscale", systemImage: "person.badge.key.fill").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 10)
                 }.buttonStyle(.borderedProminent)
-                Text("Sign in with your Tailscale account in Safari and approve this iPhone; it then joins your tailnet.").font(.caption).foregroundColor(.secondary)
+                Text("在 Safari 中登录 Tailscale 账户并批准这台 iPhone，它就会加入你的 tailnet。").font(.caption).foregroundColor(.secondary)
             } else {
-                HStack { ProgressView(); Text("Connecting to Tailscale…").font(.footnote).foregroundColor(.secondary) }
+                HStack { ProgressView(); Text("正在连接 Tailscale…").font(.footnote).foregroundColor(.secondary) }
             }
         case "jellyfin", "audiobookshelf", "filebrowser", "syncthing", "pihole":
             serviceDetails(mode)
@@ -336,30 +336,30 @@ struct ModesView: View {
                 metric("memorychip", status["\(mode.id).rss_mb"].flatMap { $0 == "0" ? nil : "\($0) MB" } ?? "– MB")  // LinuxRunner's /proc reports no per-process memory yet
                 metric("cpu", cpuPercent[mode.id].map { String(format: "%.0f%% CPU", $0) } ?? "– CPU")
                 if mode.id == "pihole" {
-                    metric("shield", status["pihole_login.blocklist"].flatMap { Int($0) }.map { "\($0) blocked" } ?? (status["pihole_login.blocklist"] == "updating" ? "Lists updating" : "No lists yet"))
+                    metric("shield", status["pihole_login.blocklist"].flatMap { Int($0) }.map { "\($0) blocked" } ?? (status["pihole_login.blocklist"] == "updating" ? "列表更新中" : "暂无列表"))
                 } else {
                     metric("folder", Self.folderLabel((status["\(mode.id).folder"] ?? folder(mode)).replacingOccurrences(of: "+", with: " ")))
                 }
             }
             if mode.id == "pihole" {
                 if status["pihole_login.dns"] == "refused" {
-                    notice("iOS did not let LinuxRunner answer DNS on port 53, so other devices cannot use this Pi-hole as their DNS server. The web interface still works.", symbol: "exclamationmark.triangle", color: .orange)
+                    notice("iOS 不允许 LinuxRunner 在 53 端口应答 DNS，因此其他设备无法把这个 Pi-hole 当作 DNS 服务器。网页界面仍可使用。", symbol: "exclamationmark.triangle", color: .orange)
                 } else if status["pihole_login.dns"] == "listening" {
-                    Text("To block ads on a device, set its DNS server to this iPhone's Wi-Fi address (Wi-Fi settings › Configure DNS › Manual). Keep Linux Running in Background so it keeps answering.").font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text("要在某台设备上拦截广告，请把它的 DNS 服务器设为此 iPhone 的 Wi-Fi 地址（Wi-Fi 设置 › 配置 DNS › 手动）。请开启“在后台保持 Linux 运行”，以便持续应答。").font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if mode.id == "jellyfin" {
                 if status["jellyfin_transcoding"] == "software-h264" {
-                    Text("Transcoding: software (FFmpeg on the CPU). LinuxRunner gives Linux no video hardware, so prefer clients that play your files directly.").font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text("转码：软件方式（CPU 上的 FFmpeg）。LinuxRunner 不会给 Linux 提供视频硬件，因此建议客户端直接播放文件。").font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else if status["jellyfin_transcoding"] == "unavailable" {
-                    notice("FFmpeg could not encode video here: Jellyfin can only play files directly (no transcoding).", symbol: "film", color: .orange)
+                    notice("FFmpeg 无法在此编码视频：Jellyfin 只能直接播放文件（不支持转码）。", symbol: "film", color: .orange)
                 }
             }
         } else if installed(mode) && mode.id != "pihole" {
             Button { folderText = folder(mode); folderEditor = mode } label: {
                 HStack {
                     Image(systemName: "folder").foregroundColor(.secondary)
-                    Text(mode.id == "filebrowser" ? "Shares" : mode.id == "syncthing" ? "Synced folder" : "Library folder").font(.footnote).foregroundColor(.secondary)
+                    Text(mode.id == "filebrowser" ? "共享" : mode.id == "syncthing" ? "同步文件夹" : "资料库文件夹").font(.footnote).foregroundColor(.secondary)
                     Spacer()
                     Text(Self.folderLabel(folder(mode))).font(.footnote.weight(.semibold)).foregroundColor(.primary)
                     Image(systemName: "pencil").font(.caption).foregroundColor(.secondary)
@@ -370,13 +370,13 @@ struct ModesView: View {
         }
     }
     private func serviceRows(_ mode: LRMode, port: String) -> [(String, String)] {
-        var rows: [(String, String)] = [("This iPhone", "http://localhost:\(port)"), ("Wi-Fi", "http://\(Self.wifiAddress() ?? "iPhone-IP"):\(port)")]
-        if mode.id == "filebrowser" { rows += [("User", "admin"), ("Password", status["filebrowser_login.password"] ?? "…")] }
-        if mode.id == "syncthing", let password = status["syncthing_login.password"] { rows += [("User", "linuxrunner"), ("Password", password)] }
-        if mode.id == "codeserver", let password = status["codeserver_login.password"] { rows += [("Password", password)] }
+        var rows: [(String, String)] = [("这台 iPhone", "http://localhost:\(port)"), ("Wi-Fi", "http://\(Self.wifiAddress() ?? "iPhone-IP"):\(port)")]
+        if mode.id == "filebrowser" { rows += [("用户名", "admin"), ("密码", status["filebrowser_login.password"] ?? "…")] }
+        if mode.id == "syncthing", let password = status["syncthing_login.password"] { rows += [("用户名", "linuxrunner"), ("密码", password)] }
+        if mode.id == "codeserver", let password = status["codeserver_login.password"] { rows += [("密码", password)] }
         if mode.id == "pihole" {
             rows[0].1 += "/admin"; rows[1].1 += "/admin"
-            rows += [("DNS server", Self.wifiAddress() ?? "iPhone-IP"), ("Password", status["pihole_login.password"] ?? "…")]
+            rows += [("DNS 服务器", Self.wifiAddress() ?? "iPhone-IP"), ("密码", status["pihole_login.password"] ?? "…")]
         }
         if mode.id == "plex" { rows[0].1 += "/web"; rows[1].1 += "/web" }
         return rows
@@ -413,38 +413,38 @@ struct ModesView: View {
         let disabled = !running || installing != nil || busy != nil
         HStack(spacing: 10) {
             if !installed(mode) {
-                primary("Install", symbol: "arrow.down.circle.fill", colors: mode.colors) { install(mode) }.disabled(disabled)
+                primary("安装", symbol: "arrow.down.circle.fill", colors: mode.colors) { install(mode) }.disabled(disabled)
             } else if mode.id == "arcadia" {
                 primary("Play", symbol: "gamecontroller.fill", colors: mode.colors) { launchArcadia() }.disabled(!running)
-                secondary("Update", symbol: "arrow.triangle.2.circlepath") { install(mode) }.disabled(disabled)
+                secondary("更新", symbol: "arrow.triangle.2.circlepath") { install(mode) }.disabled(disabled)
             } else if mode.id == "liftoff" && active(mode) {
-                primary("Open in Safari", symbol: "safari.fill", colors: mode.colors) {
+                primary("在 Safari 中打开", symbol: "safari.fill", colors: mode.colors) {
                     if let url = URL(string: "http://localhost:\(status["liftoff.port"] ?? "8080")") { UIApplication.shared.open(url) }
                 }
-                secondary(busy == mode.id ? "Stopping…" : "Stop", symbol: "stop.fill") { command(["stop", mode.id], mode) }.disabled(disabled)
+                secondary(busy == mode.id ? "正在停止…" : "停止", symbol: "stop.fill") { command(["stop", mode.id], mode) }.disabled(disabled)
             } else if isService(mode) && active(mode) {
-                primary("Open", symbol: "safari.fill", colors: mode.colors) {
+                primary("打开", symbol: "safari.fill", colors: mode.colors) {
                     if let url = URL(string: "http://localhost:\(status["\(mode.id).port"] ?? Self.servicePorts[mode.id] ?? "")" + (mode.id == "plex" ? "/web" : "")) { UIApplication.shared.open(url) }
                 }
                 secondary("Restart", symbol: "arrow.clockwise") { command(["start", mode.id], mode) }.disabled(disabled)
-                secondary(busy == mode.id ? "…" : "Stop", symbol: "stop.fill") { command(["stop", mode.id], mode) }.disabled(disabled)
+                secondary(busy == mode.id ? "…" : "停止", symbol: "stop.fill") { command(["stop", mode.id], mode) }.disabled(disabled)
             } else if isService(mode) {
-                primary(busy == mode.id ? "Starting…" : "Start", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }.disabled(disabled)
+                primary(busy == mode.id ? "正在启动…" : "Start", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }.disabled(disabled)
                 Menu {
-                    Button { logMode = mode } label: { Label("Show Log", systemImage: "doc.text") }
-                    Button { install(mode) } label: { Label("Update", systemImage: "arrow.triangle.2.circlepath") }
-                    Button(role: .destructive) { confirmUninstall = mode } label: { Label("Uninstall", systemImage: "trash") }
+                    Button { logMode = mode } label: { Label("显示日志", systemImage: "doc.text") }
+                    Button { install(mode) } label: { Label("更新", systemImage: "arrow.triangle.2.circlepath") }
+                    Button(role: .destructive) { confirmUninstall = mode } label: { Label("卸载", systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis").font(.subheadline.weight(.semibold)).frame(width: 44, height: 42)
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(.tertiarySystemGroupedBackground)))
                 }.disabled(disabled)
             } else if mode.id == "agent" {
-                primary("Open Agent Terminal", symbol: "terminal.fill", colors: mode.colors) { openAgent() }.disabled(!running)
-                secondary("Update", symbol: "arrow.triangle.2.circlepath") { install(mode) }.disabled(disabled)
+                primary("打开代理终端", symbol: "terminal.fill", colors: mode.colors) { openAgent() }.disabled(!running)
+                secondary("更新", symbol: "arrow.triangle.2.circlepath") { install(mode) }.disabled(disabled)
             } else if active(mode) {
-                primary(busy == mode.id ? "Stopping…" : "Stop", symbol: "stop.fill", colors: [.red, .orange]) { command(["stop", mode.id], mode) }.disabled(disabled)
+                primary(busy == mode.id ? "正在停止…" : "停止", symbol: "stop.fill", colors: [.red, .orange]) { command(["stop", mode.id], mode) }.disabled(disabled)
             } else {
-                primary(busy == mode.id ? "Starting…" : "Start", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }
+                primary(busy == mode.id ? "正在启动…" : "Start", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }
                     .disabled(disabled || (mode.id == "rdp" && status["desktop"] != "running"))
             }
         }
@@ -473,33 +473,33 @@ struct ModesView: View {
     private func help(_ mode: LRMode) -> String {
         switch mode.id {
         case "agent":
-            return "Installs Node.js, git, ripgrep and Python, then Claude Code, Codex CLI and OpenCode from npm. Open Agent Terminal shows a menu of the installed agents and starts them in ~/Projects as your Linux user. Each agent asks you to sign in with your own account the first time; LinuxRunner does not see or store your keys. Agents run on LinuxRunner's interpreter, so they start slower than on a computer."
+            return "安装 Node.js、git、ripgrep 和 Python，然后从 npm 安装 Claude Code、Codex CLI 和 OpenCode。“打开代理终端”会显示已安装代理的菜单，并以你的 Linux 用户身份在 ~/Projects 中启动它们。首次使用时每个代理都会要求你用自己的账户登录；LinuxRunner 不会看到或保存你的密钥。代理运行在 LinuxRunner 的解释器上，启动比在电脑上慢。"
         case "rdp":
-            return "Shares the desktop that is open in LinuxRunner with Remote Desktop clients: Windows Remote Desktop Connection, Microsoft's Windows App on Mac, iPad and Android, or Remmina on Linux. On a device on the same Wi-Fi, connect to the Computer address; when the LinuxRunner login screen appears, type the Password there (not in the app's own sign-in box). It changes each time the desktop starts. The iPhone and the computer see and control the same desktop."
+            return "把 LinuxRunner 中打开的桌面共享给远程桌面客户端：Windows 远程桌面连接、Mac/iPad/Android 上的 Microsoft Windows App，或 Linux 上的 Remmina。在同一 Wi-Fi 的设备上连接到“计算机”地址；出现 LinuxRunner 登录界面时在其中输入密码（不要在应用自身的登录框中输入）。每次启动桌面时密码都会变化。iPhone 和电脑看到并控制同一个桌面。"
         case "liftoff":
-            return "Installs Python, Node.js and git. Start serves the ~/Sites folder of your Linux user on port 8080 (a starter page is created the first time). Open in Safari on this iPhone, or scan the QR code from another phone or computer on the same Wi-Fi. Any dev server you start in a terminal on 0.0.0.0 (npm run dev -- --host, Flask, Django) is reachable the same way on its own port."
+            return "安装 Python、Node.js 和 git。“启动”会把你的 Linux 用户的 ~/Sites 文件夹发布到 8080 端口（首次会创建起始页面）。可在这台 iPhone 的 Safari 中打开，或用同一 Wi-Fi 下的其他手机/电脑扫描二维码。你在终端中绑定 0.0.0.0 启动的任何开发服务器（npm run dev -- --host、Flask、Django）都可通过各自的端口以同样方式访问。"
         case "pocket":
-            return "Turns this iPhone into a file server (NAS) for your other devices on the same Wi-Fi. Mac: Finder › Go › Connect to Server › smb://address (or pick LinuxRunner in Finder's sidebar). Windows: \\\\address in File Explorer. iPhone/iPad: Files › … › Connect to Server › smb://address. Any browser: the WebDAV address shows and downloads files. Sign in with the user and password shown; the password stays the same until you tap New Password. Files live in the shared folder of your Linux user, also visible in Files › LinuxRunner. Turn on Keep Linux Running in Background to keep serving while you use other apps."
+            return "把这台 iPhone 变成同一 Wi-Fi 下其他设备的文件服务器（NAS）。Mac：访达 › 前往 › 连接服务器 › smb://地址（或在访达侧边栏选择 LinuxRunner）。Windows：在文件资源管理器输入 \\\\地址。iPhone/iPad：“文件” › … › 连接服务器 › smb://地址。任意浏览器：用 WebDAV 地址查看和下载文件。请用显示的用户名和密码登录；在你轻点“新密码”前密码保持不变。文件存放在你的 Linux 用户的共享文件夹中，也可在“文件 › LinuxRunner”中看到。开启“在后台保持 Linux 运行”后，使用其他 App 时也能继续提供访问。"
         case "jellyfin":
-            return "Installs the official Jellyfin server, web client and Jellyfin FFmpeg for ARM64 from repo.jellyfin.org (Debian, Ubuntu and their relatives). Start runs it as your Linux user; open it, create your account and add the library folder (~/Media by default; put files there from Files › LinuxRunner). Transcoding runs in software on the CPU, so direct play works best. The first start prepares its database and can take a few minutes."
+            return "从 repo.jellyfin.org 安装官方 Jellyfin 服务器、网页客户端和适用于 ARM64 的 Jellyfin FFmpeg（适用于 Debian、Ubuntu 及其衍生版）。“启动”会以你的 Linux 用户身份运行；打开后创建账户并添加资料库文件夹（默认 ~/Media；可通过“文件 › LinuxRunner”放入文件）。转码在 CPU 上以软件方式运行，因此直接播放效果最好。首次启动会准备数据库，可能需要几分钟。"
         case "audiobookshelf":
-            return "Installs the official Audiobookshelf server with its prebuilt web interface (from the project's ARM64 release image), plus Node.js and FFmpeg. Start runs it as your Linux user; open it, create the admin account and add libraries for ~/Audiobooks and ~/Podcasts. The Audiobookshelf apps for iPhone and Android can connect to the Wi-Fi address."
+            return "安装官方 Audiobookshelf 服务器及其预构建网页界面（来自项目的 ARM64 发布镜像），以及 Node.js 和 FFmpeg。“启动”会以你的 Linux 用户身份运行；打开后创建管理员账户，并为 ~/Audiobooks 和 ~/Podcasts 添加资料库。iPhone 和 Android 的 Audiobookshelf 应用可连接到该 Wi-Fi 地址。"
         case "codeserver":
-            return "Installs Code Server (Coder's official ARM64 build of VS Code for the browser). Start opens your Projects folder (~/Projects by default) as VS Code in Safari on this iPhone, or from a computer on the same Wi-Fi with the password shown. Extensions come from Open VSX. Much lighter than the desktop VS Code, which runs a whole browser engine; terminals inside it are your Linux shell."
+            return "安装 Code Server（Coder 官方发布的浏览器版 VS Code ARM64 构建）。“启动”会把这台 iPhone 的 Safari 中的 VS Code 打开到你的 Projects 文件夹（默认 ~/Projects），也可在同一 Wi-Fi 的电脑上用显示的密码访问。扩展来自 Open VSX。它比桌面版 VS Code 轻得多（后者要运行整个浏览器引擎）；其中的终端就是你的 Linux shell。"
         case "plex":
-            return "Installs Plex Media Server (Plex's official Linux ARMv8 package; Plex is proprietary and needs a free Plex account). First setup: tap Open on this iPhone, sign in to Plex and claim the server there (Plex only allows setup from the device itself), then add the library folder (~/Media by default). Plex apps on your TV, computer or phone then find it on the Wi-Fi. Transcoding runs on the CPU, so direct play works best."
+            return "安装 Plex Media Server（Plex 官方 Linux ARMv8 软件包；Plex 为专有软件，需要免费的 Plex 账户）。首次设置：在这台 iPhone 上轻点“打开”，登录 Plex 并在其中认领服务器（Plex 只允许从设备本身完成设置），然后添加资料库文件夹（默认 ~/Media）。随后电视、电脑或手机上的 Plex 应用即可在 Wi-Fi 中找到它。转码在 CPU 上运行，因此直接播放效果最好。"
         case "filebrowser":
-            return "Installs File Browser (official ARM64 build). Start shares your Linux home, or the folder you choose, on port 8082: upload, download, rename, edit and share files from any browser. Sign in as admin with the password shown; it is made on this device and stays the same until you uninstall."
+            return "安装 File Browser（官方 ARM64 构建）。“启动”会把你的 Linux 主目录或选定文件夹发布到 8082 端口：可从任意浏览器上传、下载、重命名、编辑和分享文件。请用显示的管理员密码登录；密码在此设备上生成，卸载前保持不变。"
         case "syncthing":
-            return "Installs Syncthing from your distribution. Start runs it as your Linux user with its web interface on port 8384 (user linuxrunner and the password shown). Add your computer as a device and share ~/Sync or any folder. Syncing happens while LinuxRunner runs."
+            return "从你的发行版安装 Syncthing。“启动”会以你的 Linux 用户身份运行，网页界面位于 8384 端口（用户名为 linuxrunner，密码见下方）。把你的电脑添加为设备，并共享 ~/Sync 或任意文件夹。仅在 LinuxRunner 运行时同步。"
         case "pihole":
-            return "Installs Pi-hole from its official releases (the ARM64 FTL DNS server, web interface and blocklist scripts) with Steven Black's unified hosts list. Start runs it with the web interface on port 8053 (password shown) and DNS on port 53. Point a device's DNS at this iPhone's Wi-Fi address to block ads and trackers on it. The first start downloads the blocklist, which takes a few minutes. DHCP stays off; your router keeps handing out addresses."
+            return "从官方发布版安装 Pi-hole（ARM64 的 FTL DNS 服务器、网页界面和拦截列表脚本），并使用 Steven Black 的统一 hosts 列表。“启动”会运行它，网页界面在 8053 端口（密码见下方），DNS 在 53 端口。把某台设备的 DNS 指向此 iPhone 的 Wi-Fi 地址，即可在该设备上拦截广告和跟踪器。首次启动会下载拦截列表，需要几分钟。DHCP 保持关闭，仍由你的路由器分配地址。"
         case "tailscale":
-            return "Installs Tailscale (official ARM64 build) and joins this iPhone to your tailnet in userspace-networking mode, without a VPN profile. Sign in once with your Tailscale account; then every running mode (Pocket Cloud, Jellyfin, Plex, Code Server, SSH and others) is reachable from your other Tailscale devices anywhere, encrypted end to end, at the tailnet address shown. It works while LinuxRunner runs; turn on Keep Linux Running in Background to stay reachable."
+            return "安装 Tailscale（官方 ARM64 构建），以用户空间网络模式把这台 iPhone 加入你的 tailnet，无需 VPN 描述文件。用 Tailscale 账户登录一次后，所有运行中的模式（口袋云、Jellyfin、Plex、Code Server、SSH 等）都能从你其他 Tailscale 设备在任何地方通过显示的 tailnet 地址端到端加密访问。仅在 LinuxRunner 运行时有效；开启“在后台保持 Linux 运行”可保持可达。"
         case "arcadia":
-            return "Installs RetroArch with the classic-console cores your distribution offers: NES, Game Boy/Color and Game Boy Advance on Debian; other distributions may offer more (SNES, Mega Drive). Play opens RetroArch in the LinuxRunner desktop; connect a Bluetooth controller or use the keyboard. No games are included: load your own legally obtained game files from the Files app. Older consoles run best; LinuxRunner's interpreter limits speed."
+            return "安装 RetroArch 及你的发行版提供的经典主机模拟核心：Debian 上有 NES、Game Boy/Color 和 Game Boy Advance；其他发行版可能更多（SNES、Mega Drive）。“游玩”会在 LinuxRunner 桌面中打开 RetroArch；可连接蓝牙手柄或使用键盘。不包含游戏：请从“文件”App 载入你自己合法获得的游戏文件。较老的主机运行效果最好；LinuxRunner 的解释器会限制速度。"
         default:
-            return "Starts an OpenSSH server on port 2222. From a computer on the same Wi-Fi run the Command, or connect VS Code (Remote - SSH), scp, rsync or an SFTP app. Sign in as a Linux user with its password (set one in Settings › Linux Users); root login is refused."
+            return "在 2222 端口启动 OpenSSH 服务器。在同一 Wi-Fi 的电脑上运行所示命令，或用 VS Code（Remote - SSH）、scp、rsync 或 SFTP 应用连接。请用 Linux 用户及其密码登录（可在“设置 › Linux 用户”中设置密码）；拒绝 root 登录。"
         }
     }
 
@@ -521,7 +521,7 @@ struct ModesView: View {
     }
 
     private func install(_ mode: LRMode) {
-        failure[mode.id] = nil; installing = mode.id; progress = "Starting"
+        failure[mode.id] = nil; installing = mode.id; progress = "正在启动"
         LRRuntimeBridge.installDesktop(mode.installMode, progress: { progress = $0 }) { error in
             installing = nil; progress = nil
             if let error { failure[mode.id] = error.localizedDescription }
@@ -539,7 +539,7 @@ struct ModesView: View {
             if isService(mode) || mode.id == "pocket" { arguments.append(folder(mode)) }
         }
         guard LRRuntimeBridge.modesCommand(arguments) != nil else {
-            busy = nil; failure[mode.id] = "LinuxRunner could not start the command. Restart Linux and try again."; return
+            busy = nil; failure[mode.id] = "LinuxRunner 无法启动该命令。请重启 Linux 后重试。"; return
         }
         // Server Mode restarts the services that were running after a relaunch.
         if arguments.first == "start" && (isService(mode) || ["liftoff", "pocket", "ssh", "rdp", "tailscale"].contains(mode.id)) {
@@ -619,11 +619,11 @@ final class PocketBonjour {
     private var webdav: NetService?
     func update(smb running: Bool, webdavPort: Int?) {
         if running, smb == nil {
-            let service = NetService(domain: "local.", type: "_smb._tcp.", name: "LinuxRunner on \(UIDevice.current.name)", port: 445)
+            let service = NetService(domain: "local.", type: "_smb._tcp.", name: "\(UIDevice.current.name) 上的 LinuxRunner", port: 445)
             service.publish(); smb = service
         } else if !running, let service = smb { service.stop(); smb = nil }
         if let port = webdavPort, webdav == nil {
-            let service = NetService(domain: "local.", type: "_webdav._tcp.", name: "LinuxRunner on \(UIDevice.current.name)", port: Int32(port))
+            let service = NetService(domain: "local.", type: "_webdav._tcp.", name: "\(UIDevice.current.name) 上的 LinuxRunner", port: Int32(port))
             service.setTXTRecord(NetService.data(fromTXTRecord: ["path": Data("/".utf8)]))
             service.publish(); webdav = service
         } else if webdavPort == nil, let service = webdav { service.stop(); webdav = nil }
@@ -690,12 +690,12 @@ final class PocketBonjour {
                 }
             }
             tick()
-            LRRuntimeBridge.logCategory("SERVER", event: "server mode on (screen awake, background running, screensaver \(Self.screensaverMinutes) min)")
+            LRRuntimeBridge.logCategory("SERVER", event: "服务器模式已开启（屏幕常亮、后台运行、屏保 \(Self.screensaverMinutes) 分钟）")
         } else {
             LRRuntimeBridge.endAwake("server-mode")
             timer?.invalidate(); timer = nil
             dismissSaver()
-            LRRuntimeBridge.logCategory("SERVER", event: "server mode off")
+            LRRuntimeBridge.logCategory("SERVER", event: "服务器模式已关闭")
         }
     }
 
@@ -706,7 +706,7 @@ final class PocketBonjour {
         guard Self.restartServices else { return }
         let commands = (UserDefaults.standard.array(forKey: Self.autostartKey) as? [[String]]) ?? []
         guard !commands.isEmpty else { return }
-        autostartStatus = "Waiting for Linux to start"
+        autostartStatus = "正在等待 Linux 启动"
         var waited = 0
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] t in
             Task { @MainActor in
@@ -723,7 +723,7 @@ final class PocketBonjour {
                     }
                     self.autostartStatus = "Started \(commands.count) service\(commands.count == 1 ? "" : "s") after launch"
                 } else if waited >= 1800 {
-                    t.invalidate(); self.autostartStatus = "Linux did not start; services were not restarted"
+                    t.invalidate(); self.autostartStatus = "Linux 未启动；服务未重新启动"
                 }
             }
         }
@@ -753,7 +753,7 @@ final class PocketBonjour {
         let state = ProcessInfo.processInfo.thermalState
         if state != thermal {
             thermal = state
-            LRRuntimeBridge.logCategory("SERVER", event: "thermal state \(state.rawValue)")
+            LRRuntimeBridge.logCategory("SERVER", event: "温度状态 \(state.rawValue)")
         }
         for scene in UIApplication.shared.connectedScenes {
             guard let scene = scene as? UIWindowScene else { continue }
@@ -780,7 +780,7 @@ final class PocketBonjour {
         UIView.animate(withDuration: 1) { w.alpha = 1 }
         window = w
         if Self.dimScreensaver { savedBrightness = UIScreen.main.brightness; UIScreen.main.brightness = 0 }
-        LRRuntimeBridge.logCategory("SCREENSAVER", event: "server screensaver shown after \(Self.screensaverMinutes) min without interaction")
+        LRRuntimeBridge.logCategory("SCREENSAVER", event: "无操作 \(Self.screensaverMinutes) 分钟后显示服务器屏保")
     }
 
     private func dismissSaver() {
@@ -791,7 +791,7 @@ final class PocketBonjour {
     }
 
     var batteryText: String {
-        guard batteryLevel >= 0 else { return "Battery –" }
+        guard batteryLevel >= 0 else { return "电量 –" }
         let percent = Int((batteryLevel * 100).rounded())
         switch batteryState {
         case .charging: return "\(percent)% charging"
@@ -803,8 +803,8 @@ final class PocketBonjour {
         switch thermal {
         case .nominal: return "Normal"
         case .fair: return "Warm"
-        case .serious: return "Hot: iOS slows the iPhone"
-        case .critical: return "Too hot"
+        case .serious: return "过热：iOS 正在降低 iPhone 性能"
+        case .critical: return "过热"
         @unknown default: return "Unknown"
         }
     }
@@ -823,10 +823,10 @@ struct ServerScreensaverView: View {
         GeometryReader { geometry in
             VStack(spacing: 6) {
                 Text(now, style: .time).font(.system(size: 44, weight: .thin, design: .rounded).monospacedDigit())
-                Text(services.isEmpty ? "No services running" : services.joined(separator: " · ")).font(.caption)
+                Text(services.isEmpty ? "没有正在运行的服务" : services.joined(separator: " · ")).font(.caption)
                 if let ip = ModesView.wifiAddress() { Text(ip).font(.caption2.monospacedDigit()) }
                 Text("\(server.batteryText) · \(server.thermalText)").font(.caption2)
-                Text("Touch to return").font(.caption2).opacity(0.5)
+                Text("轻点返回").font(.caption2).opacity(0.5)
             }
             .foregroundColor(Color(white: 0.32))
             .multilineTextAlignment(.center)
@@ -842,7 +842,7 @@ struct ServerScreensaverView: View {
         .contentShape(Rectangle())
         .onTapGesture { wake() }
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Double-tap to return to LinuxRunner")
+        .accessibilityHint("双击返回 LinuxRunner")
         .statusBarHidden(true)
     }
     private func refresh() {
@@ -865,8 +865,8 @@ struct ServerModeCard: View {
             HStack(spacing: 12) {
                 LRIconTile(symbol: "server.rack", colors: [Color(red: 0.2, green: 0.25, blue: 0.35), Color(red: 0.35, green: 0.45, blue: 0.6)], size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Server Mode (24/7)").font(.headline)
-                    Text("Keep this iPhone running your services around the clock").font(.caption).foregroundColor(.secondary)
+                    Text("服务器模式（24/7）").font(.headline)
+                    Text("让这台 iPhone 全天候运行你的服务").font(.caption).foregroundColor(.secondary)
                 }
                 Spacer()
                 Toggle("", isOn: $on).labelsHidden().onChange(of: on) { server.apply($0) }
@@ -878,21 +878,21 @@ struct ServerModeCard: View {
                         .foregroundColor(server.thermal == .serious || server.thermal == .critical ? .orange : .primary)
                 }
                 if server.batteryState == .unplugged {
-                    Text("Connect a charger: a server drains the battery in hours.").font(.caption).foregroundColor(.orange)
+                    Text("请连接充电器：服务器会在几小时内耗尽电池。").font(.caption).foregroundColor(.orange)
                 }
                 if !server.autostartStatus.isEmpty { Text(server.autostartStatus).font(.caption).foregroundColor(.secondary) }
             }
-            DisclosureGroup("Settings", isExpanded: $expanded) {
+            DisclosureGroup("设置", isExpanded: $expanded) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Picker("Screensaver after", selection: $minutes) {
-                        Text("Off").tag(0); Text("1 minute").tag(1); Text("2 minutes").tag(2); Text("5 minutes").tag(5); Text("10 minutes").tag(10)
+                    Picker("屏保延迟", selection: $minutes) {
+                        Text("关闭").tag(0); Text("1 分钟").tag(1); Text("2 分钟").tag(2); Text("5 分钟").tag(5); Text("10 分钟").tag(10)
                     }
                     .onChange(of: minutes) { ServerMode.screensaverMinutes = $0 }
-                    Toggle("Lowest brightness while the screensaver shows", isOn: $dim).onChange(of: dim) { ServerMode.dimScreensaver = $0 }
-                    Toggle("Restart running services after LinuxRunner restarts", isOn: $restart).onChange(of: restart) { ServerMode.restartServices = $0 }
+                    Toggle("显示屏保时使用最低亮度", isOn: $dim).onChange(of: dim) { ServerMode.dimScreensaver = $0 }
+                    Toggle("LinuxRunner 重启后重新启动运行中的服务", isOn: $restart).onChange(of: restart) { ServerMode.restartServices = $0 }
                     let remembered = server.rememberedServices
-                    if !remembered.isEmpty { Text("Restarted after launch: " + remembered.joined(separator: ", ")).font(.caption).foregroundColor(.secondary) }
-                    Text("Server Mode keeps the screen awake while LinuxRunner is open (iOS never pauses an app that is on screen) and turns on Keep Linux Running in Background for when you leave it. The screensaver is black with dim text that moves every 20 seconds, so nothing stays lit in one place on OLED screens. For a phone that stays plugged in: turn on iOS Settings › Battery › Charging › 80% Limit (or Optimized Charging) to protect the battery, keep the iPhone somewhere cool and out of a case, and use Wi-Fi. Guided Access (iOS Settings › Accessibility) can keep LinuxRunner on screen.")
+                    if !remembered.isEmpty { Text("启动后已重启：" + remembered.joined(separator: ", ")).font(.caption).foregroundColor(.secondary) }
+                    Text("服务器模式在 LinuxRunner 打开时保持屏幕常亮（iOS 不会暂停正在显示的应用），并在你离开时开启“在后台保持 Linux 运行”。屏保为黑底暗字，每 20 秒移动一次，避免 OLED 屏幕上有固定亮点。对于长期插电的手机：开启 iOS 设置 › 电池 › 充电 › 80% 上限（或优化充电）以保护电池，把 iPhone 放在阴凉处并取下保护壳，并使用 Wi-Fi。“引导式访问”（iOS 设置 › 辅助功能）可让 LinuxRunner 保持在屏幕上。")
                         .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 6)

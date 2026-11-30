@@ -64,7 +64,7 @@ struct LinuxEnvironment: Codable, Identifiable {
     var runtimeConfiguration = ["backend": "asbestos", "jit": "false"]
     var applications = [
         LinuxApplication(name: "Shell", command: "/bin/sh"),
-        LinuxApplication(name: "System information", command: "/bin/uname", arguments: ["-a"])
+        LinuxApplication(name: "系统信息", command: "/bin/uname", arguments: ["-a"])
     ]
     // State and storage are measured at runtime, never restored as Running.
 }
@@ -106,8 +106,8 @@ enum EnvironmentError: LocalizedError {
     case invalidCommand, invalidMetadata
     var errorDescription: String? {
         switch self {
-        case .invalidCommand: return "Use an absolute guest executable and directory. Arguments must fit within 4 KiB and contain no NUL characters."
-        case .invalidMetadata: return "Environment metadata is invalid. The existing file has been preserved."
+        case .invalidCommand: return "请使用客户机中的绝对可执行文件路径和目录。参数总长度不得超过 4 KiB，且不能包含 NUL 字符。"
+        case .invalidMetadata: return "环境元数据无效。已保留现有文件。"
         }
     }
 }

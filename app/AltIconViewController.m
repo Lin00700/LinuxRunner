@@ -129,7 +129,7 @@
     self.authorButton.titleLabel.adjustsFontForContentSizeCategory = YES;
 
     self.isAccessibilityElement = YES;
-    self.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc] initWithName:@"Open link" target:self selector:@selector(openSource:)]];
+    self.accessibilityCustomActions = @[[[UIAccessibilityCustomAction alloc] initWithName:@"打开链接" target:self selector:@selector(openSource:)]];
 }
 
 - (void)updateImage:(UIImage *)image description:(NSString *)description author:(NSString *)author link:(NSString *)url {

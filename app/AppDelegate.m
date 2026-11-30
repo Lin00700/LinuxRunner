@@ -339,7 +339,7 @@ static int bootError;
             : suse ? @"initialize-opensuse.sh" : nixos ? @"initialize-nixos.sh" : manjaro ? @"initialize-manjaro.sh" : gentoo ? @"initialize-gentoo.sh" : @"initialize-fedora.sh";
         NSString *initializer = support ? [NSString stringWithContentsOfURL:[support URLByAppendingPathComponent:initializerName] encoding:NSUTF8StringEncoding error:nil] : nil;
         if (!initializer.length || initializer.length > 32768) {   // bounded; argv is sized to the command (no 4 KB cut)
-            LRBootEvent("Distribution initializer resource missing or invalid");
+            LRBootEvent("发行版初始化资源缺失或无效");
             return _EINVAL;
         }
         // Ubuntu-based flavors (Pop!_OS, Zorin OS): record which one, so desktop
@@ -467,7 +467,7 @@ static void configureGuestHostAlias(void) {
         now.inode==before.inode && now.size==before.size && now.mtime==before.mtime && now.mtime_nsec==before.mtime_nsec;
     if(written==bytes.length && sync==0 && owner==0 && same &&
         generic_renameat(AT_PWD,path.UTF8String,AT_PWD,"/etc/hosts")==0)
-        [LRRuntimeBridge logCategory:@"NETWORK" event:@"Local hostname alias updated; existing hosts mappings preserved"];
+        [LRRuntimeBridge logCategory:@"NETWORK" event:@"本地主机名别名已更新；现有 hosts 映射已保留"];
     else generic_unlinkat(AT_PWD,path.UTF8String);
 }
 #endif
@@ -708,10 +708,10 @@ void NetworkReachabilityCallback(SCNetworkReachabilityRef target, SCNetworkReach
 
 - (void)exitApp {
     NSLog(@"APP_SHUTDOWN: user-requested exit");
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Close LinuxRunner"
-        message:@"Close the app from the app switcher, then reopen it to start the selected environment. Files are preserved."
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"关闭 LinuxRunner"
+        message:@"请从应用切换器中关闭应用，然后重新打开以启动所选环境。文件会保留。"
         preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
     [currentTerminalViewController presentViewController:alert animated:YES completion:nil];
 }
 

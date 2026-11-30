@@ -59,16 +59,16 @@ struct GuestCrashReport: Codable, Identifiable {
     var signal: Int { Int(metadata["signal"] ?? "0") ?? 0 }
     var application: String { metadata["application"] ?? "Linux application" }
     var category: String {
-        if signal == 4 { return "Illegal or unsupported instruction" }
-        if signal == 11 || signal == 7 { return "Memory access violation" }
-        if signal == 5 { return "Guest trap (BRK/SIGTRAP)" }
-        if signal == 6 { return "Guest abort (SIGABRT)" }
-        return "Nonzero guest exit"
+        if signal == 4 { return "非法或不支持的指令" }
+        if signal == 11 || signal == 7 { return "内存访问违规" }
+        if signal == 5 { return "客户机陷阱（BRK/SIGTRAP）" }
+        if signal == 6 { return "客户机异常中止（SIGABRT）" }
+        return "客户机非零退出"
     }
     var recentResourceFailure: Bool { context.contains { $0.contains("result=-24 ") || $0.hasSuffix("result=-24") || $0.contains("result=-23 ") || $0.hasSuffix("result=-23") } }
     var summary: String {
         let action = signal == 0 ? "exited with status \(metadata["exit_code"] ?? "unknown")" : "crashed — \(category)"
-        return "\(application) \(action)" + (recentResourceFailure ? "; recent descriptor exhaustion (cause suspected)" : "")
+        return "\(application) \(action)" + (recentResourceFailure ? "；近期文件描述符耗尽（疑似原因）" : "")
     }
     static func safeContext(_ line: String) -> String? {
         guard ["FAULT_ID ", "FAULT_MAP ", "FAULT_SYMBOL ", "FAULT_CODE ", "FAULT_REG ", "FAULT_CALL ", "FAULT_PATH ", "FD_SNAPSHOT", "FD_PRESSURE", "FD_LIVE ", "PROCESS_EVENT ", "PROCESS_ROLE ", "MMAP_FAILURE ", "FAULT_STDOUT ", "FAULT_STDERR ", "FD_OWNER ", "FD_ORIGIN ", "FD_TREND ", "FD_CENSUS_LIMIT ", "ENGINE_INTERRUPT ", "FUTEX_ERROR:", "POLL_BACKEND_FAILURE:"].contains(where: line.hasPrefix) else { return nil }
@@ -79,13 +79,13 @@ struct GuestCrashReport: Codable, Identifiable {
         let runtimeExit = metadata["signal"] == "0" && metadata["exit_code"].map { code in
             context.contains { $0.contains("kind=termination_request") && $0.contains("status_linux=\(code) ") && $0.contains("origin=runtime_call") }
         } == true
-        if context.contains(where: { $0.hasPrefix("ENGINE_INTERRUPT ") }) || runtimeExit { return "High confidence: the recorded termination originated in the runtime. Inspect the matching exit request or engine interrupt; RET/EINTR does not explain its underlying cause." }
-        if output.contains("Running as root without --no-sandbox") { return "High confidence: application explicitly refused a root session. This is an application safety check; changing the last RET or futex cannot repair it." }
-        if output.contains("SUID sandbox helper") || output.contains("setuid_sandbox_host.cc") { return "High confidence: application reported a sandbox-helper configuration failure. Verify guest identity, imported owner/mode and supported isolation; sandbox support is not established by changing permissions alone." }
-        if output.contains("string_view::substr") { return "Medium confidence: application reported a C++ string-view bounds failure. Its triggering caller or input still needs investigation." }
-        if output.lowercased().contains("fatal") || output.lowercased().contains("check failed") { return "Medium confidence: an application fatal/assertion message was captured below. The violated check is evidence; its underlying runtime cause is not yet established." }
-        if recentResourceFailure { return "Low confidence: recent descriptor exhaustion was observed, but causality is unproven. Check global FD trends and the actual exit requester." }
-        return "Unknown: signal/exit status is established, but no causal fatal message was captured. A RET instruction or futex EINTR is not itself the cause of termination."
+        if context.contains(where: { $0.hasPrefix("ENGINE_INTERRUPT ") }) || runtimeExit { return "高置信度：记录到的终止源自运行时。请查看对应的退出请求或引擎中断；RET/EINTR 不能解释其根本原因。" }
+        if output.contains("Running as root without --no-sandbox") { return "高置信度：应用明确拒绝以 root 会话运行。这是应用自身的安全检查；修改最后的 RET 或 futex 无法修复。" }
+        if output.contains("SUID sandbox helper") || output.contains("setuid_sandbox_host.cc") { return "高置信度：应用报告了沙箱助手配置失败。请检查客户机身份、导入的属主/权限以及受支持的隔离方式；仅修改权限并不能建立沙箱支持。" }
+        if output.contains("string_view::substr") { return "中等置信度：应用报告了 C++ string-view 越界错误。仍需排查触发它的调用方或输入。" }
+        if output.lowercased().contains("fatal") || output.lowercased().contains("check failed") { return "中等置信度：下方捕获到应用的致命错误或断言消息。被违反的检查是证据，但其底层运行时原因尚未确定。" }
+        if recentResourceFailure { return "低置信度：观察到近期文件描述符耗尽，但因果关系未证实。请检查全局 FD 趋势和真正的退出请求方。" }
+        return "未知：信号/退出状态已确认，但未捕获到因果性的致命消息。RET 指令或 futex EINTR 本身并不是终止的原因。"
     }
     var fullText: String {
         let format = ISO8601DateFormatter()
@@ -127,7 +127,7 @@ final class GuestCrashStore {
                 try data.write(to: url, options: .atomic)
                 try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
                 saved.insert(report.id); persistenceError = nil
-            } catch { persistenceError = "Crash report retained in memory; persistence failed: \(error.localizedDescription)"; break }
+            } catch { persistenceError = "崩溃报告仅保留在内存中；保存失败：\(error.localizedDescription)"; break }
         }
     }
     func append(_ report: GuestCrashReport) {
@@ -282,9 +282,9 @@ import SwiftUI
             }
         }
     }
-    @objc static func latestSummary() -> String { queue.sync { (store?.entries() ?? memoryOnly).first?.summary ?? "No guest application failures recorded" } }
+    @objc static func latestSummary() -> String { queue.sync { (store?.entries() ?? memoryOnly).first?.summary ?? "没有记录到客户机应用故障" } }
     static func reports() -> [GuestCrashReport] { queue.sync { store?.entries() ?? memoryOnly } }
-    static func storageStatus() -> String { queue.sync { guard let store = store else { return "Memory only: persistent crash storage could not be initialized." }; return store.persistenceError ?? "Latest 20 reports retained privately across restarts." } }
+    static func storageStatus() -> String { queue.sync { guard let store = store else { return "仅内存：无法初始化持久崩溃存储。" }; return store.persistenceError ?? "跨重启私下保留最近 20 份报告。" } }
     static func export(_ report: GuestCrashReport) throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("LinuxRunnerCrashExports", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -307,7 +307,7 @@ import SwiftUI
         button.backgroundColor = .secondarySystemBackground; button.layer.cornerRadius = 12
         button.contentEdgeInsets = UIEdgeInsets(top: 12, left: 14, bottom: 12, right: 14)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.accessibilityIdentifier = "Guest Application Crash"
+        button.accessibilityIdentifier = "客户机应用崩溃"
         button.addAction(UIAction { _ in
             button.removeFromSuperview()
             guard var presenter = window.rootViewController else { return }

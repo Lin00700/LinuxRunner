@@ -26,7 +26,7 @@ import BackgroundTasks
 @objc(LRLongTaskCenter) @MainActor final class LongTaskCenter: NSObject, ObservableObject {
     @objc static let shared = LongTaskCenter()
 
-    enum State: String { case running = "Running", backgroundGranted = "Running in background", pausedByIOS = "Paused by iOS", completed = "Completed", failed = "Failed" }
+    enum State: String { case running = "运行中", backgroundGranted = "正在后台运行", pausedByIOS = "已被 iOS 暂停", completed = "已完成", failed = "失败" }
     struct Entry: Identifiable {
         let id: String
         var title: String
@@ -65,7 +65,7 @@ import BackgroundTasks
                     else { self.installTokens[title] = self.begin(title: title, detail: stage) }
                 case "succeeded", "failed":
                     if let token = self.installTokens.removeValue(forKey: title) {
-                        self.end(token, success: phase == "succeeded", message: phase == "succeeded" ? "\(title) finished." : (info["error"] as? String ?? "\(title) failed."))
+                        self.end(token, success: phase == "succeeded", message: phase == "succeeded" ? "\(title) 已完成。" : (info["error"] as? String ?? "\(title) 失败。"))
                     }
                 default: break
                 }
@@ -81,7 +81,7 @@ import BackgroundTasks
         let token = UUID().uuidString.lowercased()
         entries.insert(Entry(id: token, title: title, detail: detail, fraction: nil, state: .running, started: Date()), at: 0)
         if entries.count > 20 { entries.removeLast(entries.count - 20) }
-        let assertion = UIApplication.shared.beginBackgroundTask(withName: "LinuxRunner: " + title) { [weak self] in
+        let assertion = UIApplication.shared.beginBackgroundTask(withName: "LinuxRunner：" + title) { [weak self] in
             Task { @MainActor in self?.assertionExpired(token) }
         }
         if assertion != .invalid { assertions[token] = assertion }
@@ -156,15 +156,15 @@ import BackgroundTasks
                             self.entries[i].state = .pausedByIOS
                             LRRuntimeBridge.logCategory("BACKGROUND", event: "iOS expired continued processing title=\(self.entries[i].title)")
                             if UIApplication.shared.applicationState != .active {
-                                self.notify(title: self.entries[i].title, body: "iOS paused this task. Open LinuxRunner to continue.", success: false)
+                                self.notify(title: self.entries[i].title, body: "iOS 暂停了此任务。打开 LinuxRunner 继续。", success: false)
                             }
                         }
                     }
                 }
             }
         }
-        guard registered else { LRRuntimeBridge.logCategory("BACKGROUND", event: "continued processing unavailable: identifier not permitted"); return }
-        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: title, subtitle: detail.isEmpty ? "Linux task in progress" : detail)
+        guard registered else { LRRuntimeBridge.logCategory("BACKGROUND", event: "无法继续处理：标识符不在允许列表中"); return }
+        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: title, subtitle: detail.isEmpty ? "Linux 任务进行中" : detail)
         request.strategy = .fail     // now or not at all; the assertion still applies
         do { try BGTaskScheduler.shared.submit(request) }
         catch { LRRuntimeBridge.logCategory("BACKGROUND", event: "continued processing not granted: \(error.localizedDescription)") }
@@ -180,7 +180,7 @@ import BackgroundTasks
     private func notify(title: String, body: String, success: Bool) {
         guard Self.notificationsEnabled else { return }
         let content = UNMutableNotificationContent()
-        content.title = success ? title : title + " needs attention"
+        content.title = success ? title : title + " 需要处理"
         content.body = body
         content.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
@@ -286,7 +286,7 @@ struct InstallScreensaverView: View {
                 Text(task?.title ?? "Working").font(.footnote.weight(.semibold))
                 if let fraction = task?.fraction { Text("\(Int(fraction * 100))%").font(.system(.title3, design: .rounded).monospacedDigit()) }
                 if let detail = task?.detail, !detail.isEmpty { Text(detail).font(.caption2).lineLimit(1) }
-                Text("Touch to return").font(.caption2).opacity(0.6)
+                Text("轻点返回").font(.caption2).opacity(0.6)
             }
             .foregroundColor(Color(white: 0.42))
             .multilineTextAlignment(.center)
@@ -302,13 +302,13 @@ struct InstallScreensaverView: View {
         .contentShape(Rectangle())
         .onTapGesture { wake() }
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Double-tap to return to LinuxRunner")
+        .accessibilityHint("双击返回 LinuxRunner")
         .statusBarHidden(true)
     }
 }
 
 
-/// Opt-in "Keep Linux Running in Background" (Settings > General).
+/// Opt-in "在后台保持 Linux 运行" (Settings > General).
 ///
 /// iOS suspends an app shortly after it leaves the screen, which freezes every
 /// Linux process (terminal sessions, servers, downloads). The one public way
@@ -321,7 +321,7 @@ struct InstallScreensaverView: View {
 @objc(LRBackgroundRunner) @MainActor final class BackgroundRunner: NSObject, ObservableObject, CLLocationManagerDelegate {
     @objc static let shared = BackgroundRunner()
     static let defaultsKey = "LinuxRunner.keepRunningInBackground"
-    @Published private(set) var status = "Off"
+    @Published private(set) var status = "关闭"
     private let manager = CLLocationManager()
 
     private override init() {
@@ -342,24 +342,24 @@ struct InstallScreensaverView: View {
     private func start() {
         switch manager.authorizationStatus {
         case .notDetermined:
-            status = "Waiting for location permission"
+            status = "正在等待定位权限"
             manager.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            status = "Location permission denied: allow it in iOS Settings > LinuxRunner > Location"
+            status = "定位权限被拒绝：请在 iOS 设置 > LinuxRunner > 定位 中允许"
         default:
             manager.allowsBackgroundLocationUpdates = true
             manager.showsBackgroundLocationIndicator = true
             manager.startUpdatingLocation()
-            status = "On: Linux keeps running when you leave LinuxRunner"
-            LRRuntimeBridge.logCategory("BACKGROUND", event: "keep-running session started (coarse location, indicator shown)")
+            status = "开启：离开 LinuxRunner 后 Linux 仍继续运行"
+            LRRuntimeBridge.logCategory("BACKGROUND", event: "保持运行会话已开始（粗略定位，显示指示器）")
         }
     }
 
     private func stop() {
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
-        status = "Off"
-        LRRuntimeBridge.logCategory("BACKGROUND", event: "keep-running session stopped")
+        status = "关闭"
+        LRRuntimeBridge.logCategory("BACKGROUND", event: "保持运行会话已停止")
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

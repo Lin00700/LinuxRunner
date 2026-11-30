@@ -41,7 +41,7 @@
     [self _updateUI];
     if (self.recoveryMode) {
         self.includeDebugPanel = YES;
-        self.navigationItem.title = @"Recovery Mode";
+        self.navigationItem.title = @"恢复模式";
         self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Exit"
                                                                                   style:UIBarButtonItemStyleDone
                                                                                  target:self
@@ -115,7 +115,7 @@
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (section == 1) { // filesystems
         if (!FsIsManaged()) {
-            return @"The current filesystem is not managed by ios-linuxkit.";
+            return @"当前文件系统不受 ios-linuxkit 管理。";
         }
     }
     return [super tableView:tableView titleForFooterInSection:section];
@@ -145,13 +145,13 @@
 }
 
 - (void)confirmResetRootfs {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Reset Rootfs"
-                                                                   message:@"This will delete the current filesystem and re-import from the built-in rootfs. All data in the current filesystem will be lost."
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"重置 Rootfs"
+                                                                   message:@"这会删除当前文件系统并从内置 rootfs 重新导入。当前文件系统中的所有数据都会丢失。"
                                                             preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel"
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消"
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Reset"
+    [alert addAction:[UIAlertAction actionWithTitle:@"重置"
                                               style:UIAlertActionStyleDestructive
                                             handler:^(UIAlertAction *action) {
         [self performResetRootfs];
@@ -168,7 +168,7 @@
     NSError *error = nil;
     [NSFileManager.defaultManager removeItemAtURL:rootUrl error:&error];
     if (error) {
-        NSLog(@"Failed to remove root: %@", error);
+        NSLog(@"移除系统失败：%@", error);
     }
 
     // Remove it from the roots list so importRoot won't assert
@@ -179,11 +179,11 @@
     if (archive) {
         NSError *importError = nil;
         if (![roots importRootFromArchive:archive name:defaultRoot error:&importError progressReporter:nil]) {
-            NSLog(@"Failed to import root: %@", importError);
-            UIAlertController *errAlert = [UIAlertController alertControllerWithTitle:@"Reset Failed"
+            NSLog(@"导入系统失败：%@", importError);
+            UIAlertController *errAlert = [UIAlertController alertControllerWithTitle:@"重置失败"
                                                                               message:importError.localizedDescription
                                                                        preferredStyle:UIAlertControllerStyleAlert];
-            [errAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [errAlert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
             [self presentViewController:errAlert animated:YES completion:nil];
             return;
         }

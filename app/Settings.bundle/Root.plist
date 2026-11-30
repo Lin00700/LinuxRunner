@@ -8,13 +8,13 @@
 			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 			<key>FooterText</key>
-			<string>Opens the app straight to the settings menu. Useful if you changed anything there and need to change it back but the app won&apos;t start.</string>
+			<string>打开应用时直接进入设置菜单。如果你在设置中做了更改、需要改回去但应用无法启动，这个选项很有用。</string>
 		</dict>
 		<dict>
 			<key>Type</key>
 			<string>PSToggleSwitchSpecifier</string>
 			<key>Title</key>
-			<string>Recovery Mode</string>
+			<string>恢复模式</string>
 			<key>Key</key>
 			<string>recovery</string>
 			<key>DefaultValue</key>

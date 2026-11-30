@@ -897,15 +897,15 @@ extern int csops(pid_t pid, unsigned int ops, void *useraddr, size_t usersize);
 #ifdef LINUXRUNNER_JIT_BUILD
     uint64_t blocks=0,segments=0,bytes=0;jit_counters(&blocks,&segments,&bytes);
     r[@"blocks"]=@(blocks);r[@"segments"]=@(segments);r[@"code_kb"]=@(bytes/1024);
-    if(LRJITActive&&segments>0){state=@"JIT Active";detail=[NSString stringWithFormat:@"%@ · %llu guest blocks translated, %llu native segments installed, %llu KB generated code",LRJITDetail,blocks,segments,bytes/1024];}
-    else if(LRJITActive){state=@"JIT Initializing";detail=[NSString stringWithFormat:@"%@ · code region verified (test code returned the expected value); no guest code translated yet — start or use Linux",LRJITDetail];}
-    else if(activationQuarantined&&!LRJITLastFailure){state=@"JIT Failed";detail=[NSString stringWithFormat:@"A previous activation (%@) ended LinuxRunner; that method is disabled. Interpreter fallback active.",selectedPath];}
-    else if([self.executionMode isEqual:@"interpreter"]){state=@"Interpreter Active";detail=self.debuggerAttached?@"A debugger is attached: choose Automatic or JIT to use it":@"Interpreter selected";}
-    else if(LRJITLastFailure){state=@"JIT Unavailable";detail=[LRJITLastFailure stringByAppendingString:@" · interpreter fallback active"];}
-    else if(self.debuggerAttached){state=@"JIT Available";detail=@"Debugger attached · tap Activate JIT Now";}
-    else {state=@"Waiting for JIT Authorization";detail=self.requiresPreparedJITRegion?@"No debugger attached. On this iPhone, JIT needs StikDebug's universal.js script, which StikDebug does not choose for LinuxRunner by itself: tap Attach with StikDebug here (it asks StikDebug for universal.js), or in StikDebug assign universal.js to LinuxRunner before enabling JIT. \"JIT request completed\" without the script does not enable JIT on this device.":@"Executable memory not yet allowed · enable JIT for LinuxRunner in StikDebug and return here";}
+    if(LRJITActive&&segments>0){state=@"JIT 已启用";detail=[NSString stringWithFormat:@"%@ · 已翻译 %llu 个客户机块，安装 %llu 个原生代码段，生成 %llu KB 代码",LRJITDetail,blocks,segments,bytes/1024];}
+    else if(LRJITActive){state=@"JIT 初始化中";detail=[NSString stringWithFormat:@"%@ · 代码区域已验证（测试代码返回了预期值）；尚未翻译客户机代码——请启动或使用 Linux",LRJITDetail];}
+    else if(activationQuarantined&&!LRJITLastFailure){state=@"JIT 失败";detail=[NSString stringWithFormat:@"上次激活（%@）导致 LinuxRunner 结束，该方法已禁用。当前使用解释器。",selectedPath];}
+    else if([self.executionMode isEqual:@"interpreter"]){state=@"解释器运行中";detail=self.debuggerAttached?@"已连接调试器：选择“自动”或 JIT 即可使用":@"已选择解释器";}
+    else if(LRJITLastFailure){state=@"JIT 不可用";detail=[LRJITLastFailure stringByAppendingString:@" · 当前使用解释器"];}
+    else if(self.debuggerAttached){state=@"JIT 可用";detail=@"已连接调试器 · 轻点“立即激活 JIT”";}
+    else {state=@"等待 JIT 授权";detail=self.requiresPreparedJITRegion?@"未连接调试器。在这台 iPhone 上，JIT 需要 StikDebug 的 universal.js 脚本，而 StikDebug 不会自动为 LinuxRunner 选择它：请在此轻点“通过 StikDebug 连接”（它会向 StikDebug 请求 universal.js），或在 StikDebug 中为 LinuxRunner 指定 universal.js 后再启用 JIT。没有该脚本时，即使显示“JIT request completed”也不会在这台设备上启用 JIT。": @"可执行内存尚未获准 · 在 StikDebug 中为 LinuxRunner 启用 JIT 后返回此页";}
 #else
-    state=@"Interpreter Active";detail=@"This build is interpreter-only";
+    state=@"解释器运行中";detail=@"此版本仅使用解释器";
 #endif
     r[@"activationQuarantined"]=@(activationQuarantined);
     r[@"state"]=state;r[@"detail"]=detail;return r;

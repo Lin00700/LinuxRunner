@@ -17,7 +17,7 @@ enum UbuntuImage {
         guard info.isRegularFile == true, info.isSymbolicLink != true,
               Int64(info.fileSize ?? -1) == bytes,
               try DebianInstaller.sha256(file) == sha256 else {
-            throw UbuntuInstallError.failure("Ubuntu image verification failed. No filesystem was imported. Retry to download the image again.")
+            throw UbuntuInstallError.failure("Ubuntu 镜像校验失败，未导入任何文件系统。请重试以下载镜像。")
         }
     }
 }
@@ -30,7 +30,7 @@ enum UbuntuFlavor: String, CaseIterable {
     case pop, zorin
     var name: String { switch self { case .pop: return "Pop!_OS"; case .zorin: return "Zorin OS" } }
     var version: String { switch self { case .pop: return "24.04"; case .zorin: return "18" } }
-    var vendor: String { switch self { case .pop: return "System76's signed Pop!_OS repository"; case .zorin: return "Zorin OS's signed Launchpad repositories" } }
+    var vendor: String { switch self { case .pop: return "System76 签名的 Pop!_OS 软件源"; case .zorin: return "Zorin OS 签名的 Launchpad 软件源" } }
 }
 
 enum UbuntuInstallError: LocalizedError {
@@ -46,7 +46,7 @@ private final class UbuntuCancellation: @unchecked Sendable {
 }
 
 @MainActor final class UbuntuInstaller: ObservableObject {
-    @Published var message = "Ubuntu Linux \(UbuntuImage.version) ARM64 · official image"
+    @Published var message = "Ubuntu Linux \(UbuntuImage.version) ARM64 · 官方镜像"
     @Published var fraction = 0.0 { didSet { if let longTask { LongTaskCenter.shared.update(longTask, detail: message, fraction: fraction) } } }
     private var longTask: String?
     private func trackLongTask(_ title: String) {
@@ -54,7 +54,7 @@ private final class UbuntuCancellation: @unchecked Sendable {
         else if let token = longTask { longTask = nil; LongTaskCenter.shared.end(token, success: failure == nil, message: failure ?? message) }
     }
     @Published var running = false {
-        didSet { if running != oldValue { running ? LRRuntimeBridge.beginAwake("ubuntu-install") : LRRuntimeBridge.endAwake("ubuntu-install"); trackLongTask("Installing Ubuntu Linux") } }
+        didSet { if running != oldValue { running ? LRRuntimeBridge.beginAwake("ubuntu-install") : LRRuntimeBridge.endAwake("ubuntu-install"); trackLongTask("正在安装 Ubuntu Linux") } }
     }
     @Published var failure: String?
     private static var installing = false
@@ -68,7 +68,7 @@ private final class UbuntuCancellation: @unchecked Sendable {
 
     func install(completion: @escaping (LinuxEnvironment) -> Void) {
         guard !running else { return }
-        guard !Self.installing else { failure = "Ubuntu Setup is already running."; return }
+        guard !Self.installing else { failure = "Ubuntu 安装已在进行中。"; return }
         Self.installing = true
         running = true; failure = nil; fraction = 0; cancellation = UbuntuCancellation()
         let token = cancellation
@@ -82,24 +82,24 @@ private final class UbuntuCancellation: @unchecked Sendable {
                 let image = cache.appendingPathComponent(UbuntuImage.filename)
                 let storage = try LRRuntimeBridge.managedStorageURL().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeSupportsCaseSensitiveNamesKey])
                 let available = storage.volumeAvailableCapacityForImportantUsage ?? 0
-                guard available >= 2_000_000_000 else { throw UbuntuInstallError.failure("Ubuntu needs at least 2 GB free for download and import. Desktop packages need additional space.") }
+                guard available >= 2_000_000_000 else { throw UbuntuInstallError.failure("Ubuntu 下载和导入至少需要 2 GB 可用空间。桌面软件包还需要额外空间。") }
                 if storage.volumeSupportsCaseSensitiveNames == false {
-                    throw UbuntuInstallError.failure("This storage volume cannot preserve separate Linux filenames that differ only in case. Ubuntu was not installed; existing environments are preserved.")
+                    throw UbuntuInstallError.failure("此存储卷无法区分仅大小写不同的 Linux 文件名，因此未安装 Ubuntu；现有环境均已保留。")
                 }
-                message = "Checking cached Ubuntu image"
+                message = "正在检查缓存的 Ubuntu 镜像"
                 let valid = await Task.detached(priority: .utility) { (try? UbuntuImage.verify(image)) != nil }.value
                 if !valid {
-                    message = "Downloading Ubuntu Linux \(UbuntuImage.version) ARM64"
+                    message = "正在下载 Ubuntu Linux \(UbuntuImage.version) ARM64"
                     let partial = cache.appendingPathComponent(UbuntuImage.filename + ".partial")
                     try await FedoraImageDownload.fetch(from: UbuntuImage.url, bytes: UbuntuImage.bytes, to: partial, distributionName: "Ubuntu") { offset, retrying in
                         Task { @MainActor in
                             guard self.running, !token.check(), self.fraction < 0.7 else { return }
                             self.fraction = max(self.fraction, Double(offset) / Double(UbuntuImage.bytes) * 0.7)
-                            self.message = retrying ? "Reconnecting to Ubuntu. Downloaded segments are saved." : "Downloading Ubuntu Linux \(UbuntuImage.version) ARM64"
+                            self.message = retrying ? "正在重新连接 Ubuntu。已下载的分段已保存。" : "正在下载 Ubuntu Linux \(UbuntuImage.version) ARM64"
                         }
                     }
                     fraction = 0.7
-                    message = "Verifying Ubuntu's image"
+                    message = "正在校验 Ubuntu 镜像"
                     do {
                         try await Task.detached(priority: .utility) { try UbuntuImage.verify(partial) }.value
                     } catch {
@@ -116,7 +116,7 @@ private final class UbuntuCancellation: @unchecked Sendable {
                                 "packageManager": "apt", "defaultShell": "/bin/bash", "image": UbuntuImage.filename,
                                 "imageSHA256": UbuntuImage.sha256, "source": UbuntuImage.url.absoluteString,
                                 "flavor": flavor?.rawValue ?? ""]
-                message = "Extracting isolated Ubuntu filesystem"; fraction = 0.7
+                message = "正在解压独立的 Ubuntu 文件系统"; fraction = 0.7
                 try await Task.detached(priority: .utility) {
                     try LRRuntimeBridge.importVerifiedEnvironment(image, root: root, sha256: UbuntuImage.sha256, metadata: metadata,
                         progress: { value, text in Task { @MainActor in
@@ -129,14 +129,14 @@ private final class UbuntuCancellation: @unchecked Sendable {
                 environment.distribution = flavor?.name ?? "Ubuntu Linux"; environment.distributionID = "ubuntu"
                 environment.flavor = flavor?.rawValue
                 environment.rootfsVersion = UbuntuImage.version; environment.packageManager = "apt"; environment.defaultShell = "/bin/bash"
-                environment.installationState = "Imported; first-start validation pending"
-                environment.guiAvailability = "Not installed"; environment.desktopAvailability = "Not installed"
+                environment.installationState = "已导入；等待首次启动校验"
+                environment.guiAvailability = "未安装"; environment.desktopAvailability = "未安装"
                 completion(environment)
-                fraction = 1; message = flavor == nil ? "Ubuntu imported. Relaunch to validate the base filesystem and create your account." : "\(displayName) base imported. Relaunch to create your account; \(flavor!.vendor) is added during desktop setup."
-                LRRuntimeBridge.logCategory("INSTALL", event: "Ubuntu image import completed")
+                fraction = 1; message = flavor == nil ? "Ubuntu 已导入。请重新启动以校验基础文件系统并创建账户。" : "\(displayName) 基础系统已导入。请重新启动以创建账户；桌面设置期间会添加 \(flavor!.vendor)。"
+                LRRuntimeBridge.logCategory("INSTALL", event: "Ubuntu 镜像导入完成")
             } catch {
-                failure = error is CancellationError || token.check() ? "Installation cancelled. Saved download segments are retained for retry; existing environments are preserved." : error.localizedDescription
-                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Ubuntu installation failed")
+                failure = error is CancellationError || token.check() ? "安装已取消。已保存的下载分段会保留以便重试；现有环境均已保留。" : error.localizedDescription
+                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Ubuntu 安装失败")
             }
         }
     }
@@ -160,20 +160,20 @@ enum VoidImage {
         guard info.isRegularFile == true, info.isSymbolicLink != true,
               Int64(info.fileSize ?? -1) == bytes,
               try DebianInstaller.sha256(file) == sha256 else {
-            throw UbuntuInstallError.failure("Void Linux image verification failed. No filesystem was imported. Retry to download the image again.")
+            throw UbuntuInstallError.failure("Void Linux 镜像校验失败，未导入任何文件系统。请重试以下载镜像。")
         }
     }
 }
 
 @MainActor final class VoidInstaller: ObservableObject {
-    @Published var message = "Void Linux ARM64 · official ROOTFS"
+    @Published var message = "Void Linux ARM64 · 官方 ROOTFS"
     @Published var fraction = 0.0 { didSet { if let longTask { LongTaskCenter.shared.update(longTask, detail: message, fraction: fraction) } } }
     private var longTask: String?
     @Published var running = false {
         didSet {
             guard running != oldValue else { return }
             running ? LRRuntimeBridge.beginAwake("void-install") : LRRuntimeBridge.endAwake("void-install")
-            if running { longTask = LongTaskCenter.shared.begin(title: "Installing Void Linux", detail: message, userStarted: true) }
+            if running { longTask = LongTaskCenter.shared.begin(title: "正在安装 Void Linux", detail: message, userStarted: true) }
             else if let token = longTask { longTask = nil; LongTaskCenter.shared.end(token, success: failure == nil, message: failure ?? message) }
         }
     }
@@ -195,23 +195,23 @@ enum VoidImage {
                 try fm.createDirectory(at: cache, withIntermediateDirectories: true)
                 let image = cache.appendingPathComponent(VoidImage.filename)
                 let storage = try LRRuntimeBridge.managedStorageURL().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeSupportsCaseSensitiveNamesKey])
-                guard (storage.volumeAvailableCapacityForImportantUsage ?? 0) >= 1_500_000_000 else { throw UbuntuInstallError.failure("Void Linux needs at least 1.5 GB free for download and import. Desktop packages need additional space.") }
+                guard (storage.volumeAvailableCapacityForImportantUsage ?? 0) >= 1_500_000_000 else { throw UbuntuInstallError.failure("Void Linux 下载和导入至少需要 1.5 GB 可用空间。桌面软件包还需要额外空间。") }
                 if storage.volumeSupportsCaseSensitiveNames == false {
-                    throw UbuntuInstallError.failure("This storage volume cannot preserve separate Linux filenames that differ only in case. Void Linux was not installed; existing environments are preserved.")
+                    throw UbuntuInstallError.failure("此存储卷无法区分仅大小写不同的 Linux 文件名，因此未安装 Void Linux；现有环境均已保留。")
                 }
-                message = "Checking cached Void Linux image"
+                message = "正在检查缓存的 Void Linux 镜像"
                 let valid = await Task.detached(priority: .utility) { (try? VoidImage.verify(image)) != nil }.value
                 if !valid {
-                    message = "Downloading Void Linux ARM64"
+                    message = "正在下载 Void Linux ARM64"
                     let partial = cache.appendingPathComponent(VoidImage.filename + ".partial")
                     try await FedoraImageDownload.fetch(from: VoidImage.url, bytes: VoidImage.bytes, to: partial, distributionName: "Void Linux") { offset, retrying in
                         Task { @MainActor in
                             guard self.running, !token.check(), self.fraction < 0.7 else { return }
                             self.fraction = max(self.fraction, Double(offset) / Double(VoidImage.bytes) * 0.7)
-                            self.message = retrying ? "Reconnecting to Void Linux. Downloaded segments are saved." : "Downloading Void Linux ARM64"
+                            self.message = retrying ? "正在重新连接 Void Linux。已下载的分段已保存。" : "正在下载 Void Linux ARM64"
                         }
                     }
-                    fraction = 0.7; message = "Verifying Void Linux's image"
+                    fraction = 0.7; message = "正在校验 Void Linux 镜像"
                     do { try await Task.detached(priority: .utility) { try VoidImage.verify(partial) }.value }
                     catch { try? fm.removeItem(at: partial); throw error }
                     try Task.checkCancellation()
@@ -223,7 +223,7 @@ enum VoidImage {
                 let metadata = ["distributionID": "void", "distribution": "Void Linux", "version": VoidImage.version,
                                 "packageManager": "xbps", "defaultShell": "/bin/bash", "image": VoidImage.filename,
                                 "imageSHA256": VoidImage.sha256, "source": VoidImage.url.absoluteString]
-                message = "Extracting isolated Void Linux filesystem"; fraction = 0.7
+                message = "正在解压独立的 Void Linux 文件系统"; fraction = 0.7
                 try await Task.detached(priority: .utility) {
                     try LRRuntimeBridge.importVerifiedEnvironment(image, root: root, sha256: VoidImage.sha256, metadata: metadata,
                         progress: { value, text in Task { @MainActor in
@@ -235,14 +235,14 @@ enum VoidImage {
                 var environment = LinuxEnvironment(name: "Void Linux ARM64", rootfsName: root)
                 environment.distribution = "Void Linux"; environment.distributionID = "void"
                 environment.rootfsVersion = VoidImage.version; environment.packageManager = "xbps"; environment.defaultShell = "/bin/bash"
-                environment.installationState = "Imported; first-start validation pending"
-                environment.guiAvailability = "Not installed"; environment.desktopAvailability = "Not installed"
+                environment.installationState = "已导入；等待首次启动校验"
+                environment.guiAvailability = "未安装"; environment.desktopAvailability = "未安装"
                 completion(environment)
-                fraction = 1; message = "Void Linux imported. Relaunch to validate the base filesystem and create your account."
-                LRRuntimeBridge.logCategory("INSTALL", event: "Void Linux image import completed")
+                fraction = 1; message = "Void Linux 已导入。请重新启动以校验基础文件系统并创建账户。"
+                LRRuntimeBridge.logCategory("INSTALL", event: "Void Linux 镜像导入完成")
             } catch {
-                failure = error is CancellationError || token.check() ? "Installation cancelled. Saved download segments are retained for retry; existing environments are preserved." : error.localizedDescription
-                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Void Linux installation failed")
+                failure = error is CancellationError || token.check() ? "安装已取消。已保存的下载分段会保留以便重试；现有环境均已保留。" : error.localizedDescription
+                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Void Linux 安装失败")
             }
         }
     }
@@ -275,14 +275,14 @@ struct ImageDistribution {
         url: URL(string: "https://github.com/manjaro-arm/rootfs/releases/download/20261102/Manjaro-ARM-aarch64-latest.tar.gz")!,
         bytes: 211_568_965, sha256: "9840d044552f5af222d040fd444361fbbb6406d9a9bcbe9f7d08263875686b26",
         packageManager: "pacman", defaultShell: "/bin/bash", minimumFree: 2_000_000_000,
-        source: "Manjaro ARM's official root filesystem (release 20261102), checked by SHA-256; packages come from Manjaro's signed repositories with pacman. Arch Linux ARM's desktops apply. The image's empty root password is locked at first start; you create your own account next.")
+        source: "Manjaro ARM 官方根文件系统（版本 20261102），已用 SHA-256 校验；软件包来自 Manjaro 的签名软件源，使用 pacman。适用 Arch Linux ARM 的桌面。镜像中为空的 root 密码会在首次启动时锁定；随后由你创建自己的账户。")
 
     /// openSUSE Tumbleweed: the official container image from registry.opensuse.org.
     static let opensuse = ImageDistribution(
         id: "opensuse", name: "openSUSE Tumbleweed", version: "Tumbleweed",
         filename: "opensuse-tumbleweed-arm64.tar.gz", url: URL(string: "https://registry.opensuse.org/")!, bytes: 0, sha256: "",
         packageManager: "zypper", defaultShell: "/bin/bash", minimumFree: 1_500_000_000,
-        source: "openSUSE Tumbleweed's official ARM64 container image from registry.opensuse.org, checked against its published SHA-256 digest; packages come from openSUSE's signed repositories with zypper. Rolling release.",
+        source: "来自 registry.opensuse.org 的 openSUSE Tumbleweed 官方 ARM64 容器镜像，对照其公布的 SHA-256 摘要校验；软件包来自 openSUSE 的签名软件源，使用 zypper。滚动发行版。",
         container: ("registry.opensuse.org", "opensuse/tumbleweed", "latest"))
 
     /// Gentoo: the official arm64 OpenRC stage3 from distfiles.gentoo.org.
@@ -290,7 +290,7 @@ struct ImageDistribution {
         id: "gentoo", name: "Gentoo", version: "stage3",
         filename: "gentoo-stage3-arm64.tar.xz", url: URL(string: "https://distfiles.gentoo.org/")!, bytes: 0, sha256: "",
         packageManager: "emerge", defaultShell: "/bin/bash", minimumFree: 3_000_000_000,
-        source: "Gentoo's official arm64 stage3 (OpenRC) from distfiles.gentoo.org, checked against its published SHA-256. Packages come from Gentoo's signed binary package host, so most install prebuilt; the rest compile on the device, which is slow. First start downloads the ebuild tree (about 50 MB). OpenRC services are not started.",
+        source: "Gentoo 官方 arm64 stage3（OpenRC），来自 distfiles.gentoo.org，已对照其公布的 SHA-256 校验。软件包来自 Gentoo 的签名二进制包服务器，因此大多数为预编译；其余会在设备上编译，速度较慢。首次启动会下载 ebuild 树（约 50 MB）。不会启动 OpenRC 服务。",
         stage3: ("https://distfiles.gentoo.org/releases/arm64/autobuilds/current-stage3-arm64-openrc", "stage3-arm64-openrc"))
 
     /// The current Gentoo stage3: name and size from latest-*.txt, digest from its .sha256.
@@ -298,21 +298,21 @@ struct ImageDistribution {
         func text(_ url: String) async throws -> String {
             let (data, response) = try await URLSession.shared.data(for: URLRequest(url: URL(string: url)!, timeoutInterval: 30))
             guard (response as? HTTPURLResponse)?.statusCode == 200, let body = String(data: data, encoding: .utf8) else {
-                throw UbuntuInstallError.failure("\(name)'s download server did not answer. Check the network and try again.")
+                throw UbuntuInstallError.failure("\(name) 的下载服务器无响应。请检查网络后重试。")
             }
             return body
         }
         let pattern = "^(\(stage3.name)-[0-9TZ]+\\.tar\\.xz) ([0-9]+)$"
         let latest = try await text("\(stage3.directory)/latest-\(stage3.name).txt")
         guard let line = latest.split(separator: "\n").map(String.init).first(where: { $0.range(of: pattern, options: .regularExpression) != nil }) else {
-            throw UbuntuInstallError.failure("\(name) has no current arm64 stage3 listed.")
+            throw UbuntuInstallError.failure("\(name) 未列出当前的 arm64 stage3。")
         }
         let parts = line.split(separator: " ").map(String.init)
-        guard parts.count == 2, let size = Int64(parts[1]), size > 0 else { throw UbuntuInstallError.failure("\(name)'s stage3 listing is not readable.") }
+        guard parts.count == 2, let size = Int64(parts[1]), size > 0 else { throw UbuntuInstallError.failure("无法读取 \(name) 的 stage3 列表。") }
         let sums = try await text("\(stage3.directory)/\(parts[0]).sha256")
         guard let digest = sums.split(separator: "\n").map({ $0.split(separator: " ", omittingEmptySubsequences: true).map(String.init) })
                 .first(where: { $0.count == 2 && $0[1] == parts[0] && $0[0].count == 64 && $0[0].allSatisfy(\.isHexDigit) })?[0] else {
-            throw UbuntuInstallError.failure("\(name)'s stage3 has no published SHA-256; LinuxRunner did not install it.")
+            throw UbuntuInstallError.failure("\(name) 的 stage3 未公布 SHA-256；LinuxRunner 未安装。")
         }
         var copy = self
         copy.sha256 = digest.lowercased(); copy.bytes = size; copy.filename = parts[0]
@@ -330,20 +330,20 @@ struct ImageDistribution {
             request.setValue(accept, forHTTPHeaderField: "Accept")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200, let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                throw UbuntuInstallError.failure("\(name)'s image registry did not answer. Check the network and try again.")
+                throw UbuntuInstallError.failure("\(name) 的镜像仓库无响应。请检查网络后重试。")
             }
             return object
         }
         var manifest = try await json("manifests/\(container.tag)", "application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json")
         if let list = manifest["manifests"] as? [[String: Any]] {
             guard let arm = list.first(where: { ($0["platform"] as? [String: Any])?["architecture"] as? String == "arm64" }), let digest = arm["digest"] as? String else {
-                throw UbuntuInstallError.failure("\(name) has no ARM64 image right now.")
+                throw UbuntuInstallError.failure("\(name) 目前没有 ARM64 镜像。")
             }
             manifest = try await json("manifests/\(digest)", "application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json")
         }
         guard let layers = manifest["layers"] as? [[String: Any]], layers.count == 1, let digest = layers[0]["digest"] as? String, digest.hasPrefix("sha256:"),
               let size = (layers[0]["size"] as? NSNumber)?.int64Value, size > 0 else {
-            throw UbuntuInstallError.failure("\(name)'s image is not a single root filesystem layer; LinuxRunner did not install it.")
+            throw UbuntuInstallError.failure("\(name) 的镜像不是单一根文件系统层；LinuxRunner 未安装。")
         }
         var copy = self
         copy.sha256 = String(digest.dropFirst(7)); copy.bytes = size
@@ -360,7 +360,7 @@ struct ImageDistribution {
         url: URL(string: "https://hydra.nixos.org/build/354337463/download/1/nixos-image-lxc-26.05.14894.ab5c18fdedfc-aarch64-linux.tar.xz")!,
         bytes: 208_841_952, sha256: "640073b7a262dde6a8ca4ad554e7790df0482f53c516a4a618b027e25d51c924",
         packageManager: "nix", defaultShell: "/run/current-system/sw/bin/bash", minimumFree: 2_500_000_000,
-        source: "NixOS 26.05's official ARM64 system image from NixOS's build farm (Hydra), checked against its published SHA-256. LinuxRunner runs NixOS's own activation instead of systemd: the Nix package manager, nix-env, nix-shell and the NixOS user environment work; NixOS services (systemd units) and nixos-rebuild switch do not.")
+        source: "NixOS 26.05 官方 ARM64 系统镜像，来自 NixOS 构建农场（Hydra），已对照其公布的 SHA-256 校验。LinuxRunner 运行 NixOS 自身的激活流程而非 systemd：Nix 包管理器、nix-env、nix-shell 和 NixOS 用户环境可用；NixOS 服务（systemd 单元）和 nixos-rebuild switch 不可用。")
 
     func verify(_ file: URL) throws {
         var file = file
@@ -368,7 +368,7 @@ struct ImageDistribution {
         let info = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
         guard info.isRegularFile == true, info.isSymbolicLink != true, Int64(info.fileSize ?? -1) == bytes,
               try DebianInstaller.sha256(file) == sha256 else {
-            throw UbuntuInstallError.failure("\(name) image verification failed. No filesystem was imported. Retry to download the image again.")
+            throw UbuntuInstallError.failure("\(name) 镜像校验失败，未导入任何文件系统。请重试以下载镜像。")
         }
     }
 }
@@ -383,13 +383,13 @@ struct ImageDistribution {
         didSet {
             guard running != oldValue else { return }
             running ? LRRuntimeBridge.beginAwake("\(image.id)-install") : LRRuntimeBridge.endAwake("\(image.id)-install")
-            if running { longTask = LongTaskCenter.shared.begin(title: "Installing \(image.name)", detail: message, userStarted: true) }
+            if running { longTask = LongTaskCenter.shared.begin(title: "正在安装 \(image.name)", detail: message, userStarted: true) }
             else if let token = longTask { longTask = nil; LongTaskCenter.shared.end(token, success: failure == nil, message: failure ?? message) }
         }
     }
     private var operation: Task<Void, Never>?
     private var cancellation = UbuntuCancellation()
-    init(_ image: ImageDistribution) { self.image = image; message = "\(image.name) \(image.version) ARM64 · official image · experimental" }
+    init(_ image: ImageDistribution) { self.image = image; message = "\(image.name) \(image.version) ARM64 · 官方镜像 · 实验性" }
     func cancel() { cancellation.cancel(); operation?.cancel() }
 
     func install(completion: @escaping (LinuxEnvironment) -> Void) {
@@ -400,7 +400,7 @@ struct ImageDistribution {
         operation = Task {
             defer { running = false; UserDefaults.standard.set(false, forKey: "InstallerActive") }
             do {
-                if published.container != nil || published.stage3 != nil { message = "Finding \(published.name)'s current image" }
+                if published.container != nil || published.stage3 != nil { message = "正在查找 \(published.name) 的当前镜像" }
                 let image = try await published.resolved()
                 let fm = FileManager.default
                 let cache = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("\(image.id)-installer-v1", isDirectory: true)
@@ -408,24 +408,24 @@ struct ImageDistribution {
                 let file = cache.appendingPathComponent(image.filename)
                 let storage = try LRRuntimeBridge.managedStorageURL().resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeSupportsCaseSensitiveNamesKey])
                 guard (storage.volumeAvailableCapacityForImportantUsage ?? 0) >= image.minimumFree else {
-                    throw UbuntuInstallError.failure("\(image.name) needs at least \(ByteCountFormatter.string(fromByteCount: image.minimumFree, countStyle: .file)) free for download and import.")
+                    throw UbuntuInstallError.failure("\(image.name) 下载和导入至少需要 \(ByteCountFormatter.string(fromByteCount: image.minimumFree, countStyle: .file)) 可用空间。")
                 }
                 if storage.volumeSupportsCaseSensitiveNames == false {
-                    throw UbuntuInstallError.failure("This storage volume cannot preserve separate Linux filenames that differ only in case. \(image.name) was not installed; existing environments are preserved.")
+                    throw UbuntuInstallError.failure("此存储卷无法区分仅大小写不同的 Linux 文件名，因此未安装 \(image.name)；现有环境均已保留。")
                 }
-                message = "Checking cached \(image.name) image"
+                message = "正在检查缓存的 \(image.name) 镜像"
                 let valid = await Task.detached(priority: .utility) { (try? image.verify(file)) != nil }.value
                 if !valid {
-                    message = "Downloading \(image.name) ARM64"
+                    message = "正在下载 \(image.name) ARM64"
                     let partial = cache.appendingPathComponent(image.filename + ".partial")
                     try await FedoraImageDownload.fetch(from: image.url, bytes: image.bytes, to: partial, distributionName: image.name) { offset, retrying in
                         Task { @MainActor in
                             guard self.running, !token.check(), self.fraction < 0.7 else { return }
                             self.fraction = max(self.fraction, Double(offset) / Double(image.bytes) * 0.7)
-                            self.message = retrying ? "Reconnecting. Downloaded segments are saved." : "Downloading \(image.name) ARM64"
+                            self.message = retrying ? "正在重新连接。已下载的分段已保存。" : "正在下载 \(image.name) ARM64"
                         }
                     }
-                    fraction = 0.7; message = "Verifying \(image.name)'s image"
+                    fraction = 0.7; message = "正在校验 \(image.name) 镜像"
                     do { try await Task.detached(priority: .utility) { try image.verify(partial) }.value }
                     catch { try? fm.removeItem(at: partial); throw error }
                     try Task.checkCancellation()
@@ -437,7 +437,7 @@ struct ImageDistribution {
                 let metadata = ["distributionID": image.id, "distribution": image.name, "version": image.version,
                                 "packageManager": image.packageManager, "defaultShell": image.defaultShell, "image": image.filename,
                                 "imageSHA256": image.sha256, "source": image.url.absoluteString]
-                message = "Extracting isolated \(image.name) filesystem"; fraction = 0.7
+                message = "正在解压独立的 \(image.name) 文件系统"; fraction = 0.7
                 try await Task.detached(priority: .utility) {
                     try LRRuntimeBridge.importVerifiedEnvironment(file, root: root, sha256: image.sha256, metadata: metadata,
                         progress: { value, text in Task { @MainActor in
@@ -449,14 +449,14 @@ struct ImageDistribution {
                 var environment = LinuxEnvironment(name: "\(image.name) \(image.version) ARM64", rootfsName: root)
                 environment.distribution = image.name; environment.distributionID = image.id
                 environment.rootfsVersion = image.version; environment.packageManager = image.packageManager; environment.defaultShell = image.defaultShell
-                environment.installationState = "Imported; first-start validation pending"
-                environment.guiAvailability = "Not installed"; environment.desktopAvailability = "Not installed"
+                environment.installationState = "已导入；等待首次启动校验"
+                environment.guiAvailability = "未安装"; environment.desktopAvailability = "未安装"
                 completion(environment)
-                fraction = 1; message = "\(image.name) imported. Relaunch to finish its first start and create your account."
-                LRRuntimeBridge.logCategory("INSTALL", event: "\(image.name) image import completed")
+                fraction = 1; message = "\(image.name) 已导入。请重新启动以完成首次启动并创建账户。"
+                LRRuntimeBridge.logCategory("INSTALL", event: "\(image.name) 镜像导入完成")
             } catch {
-                failure = error is CancellationError || token.check() ? "Installation cancelled. Saved download segments are retained for retry; existing environments are preserved." : error.localizedDescription
-                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "\(image.name) installation failed")
+                failure = error is CancellationError || token.check() ? "安装已取消。已保存的下载分段会保留以便重试；现有环境均已保留。" : error.localizedDescription
+                LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "\(image.name) 安装失败")
             }
         }
     }

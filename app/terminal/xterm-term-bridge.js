@@ -79,7 +79,7 @@
         backgroundColor: '#1e1e1e',
         cursorColor: undefined,
         fontSize: 12,
-        fontFamily: '"JetBrainsMono Nerd Font Mono", "FiraCode Nerd Font Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, monospace',
+        fontFamily: '"JetBrainsMono Nerd Font Mono", "FiraCode Nerd Font Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", monospace',
         colorPaletteOverrides: undefined,
         blinkCursor: false,
         cursorShape: 'BLOCK',
