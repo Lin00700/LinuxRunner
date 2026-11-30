@@ -1440,21 +1440,21 @@ BOOL LRScheduleContinuedProcessing(NSString *identifier, NSString *title, NSStri
     return NO;
 }
 
-static Progress *LRContinuedTaskProgress(id task) {
+static NSProgress *LRContinuedTaskProgress(id task) {
     if (![task respondsToSelector:NSSelectorFromString(@"progress")]) return nil;
     id progress = [task valueForKey:@"progress"];
-    return [progress isKindOfClass:Progress.class] ? progress : nil;
+    return [progress isKindOfClass:NSProgress.class] ? progress : nil;
 }
 
 void LRContinuedTaskSetProgress(id task, double fraction) {
-    Progress *progress = LRContinuedTaskProgress(task);
+    NSProgress *progress = LRContinuedTaskProgress(task);
     if (!progress) return;
     progress.totalUnitCount = 1000;
     progress.completedUnitCount = (int64_t)(fmin(1, fmax(0, fraction)) * 1000);
 }
 
 void LRContinuedTaskMarkComplete(id task) {
-    Progress *progress = LRContinuedTaskProgress(task);
+    NSProgress *progress = LRContinuedTaskProgress(task);
     if (!progress) return;
     progress.totalUnitCount = 1000;
     progress.completedUnitCount = 1000;
