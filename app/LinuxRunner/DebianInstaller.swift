@@ -131,7 +131,7 @@ private final class InstallCancellation: @unchecked Sendable {
                 try? FileManager.default.removeItem(at: cache)
                 LRRuntimeBridge.logCategory("INSTALL", event: "Debian 已验证软件包导入完成")
             } catch {
-                failure = error is CancellationError || token.check() ? "Installation cancelled. Verified downloads are retained for retry." : error.localizedDescription
+                failure = error is CancellationError || token.check() ? "安装已取消。已验证的下载会保留以便重试。" : error.localizedDescription
                 let ns = error as NSError
                 DiagnosticCenter.installer(0, message: "stage=installer_failure domain=\(ns.domain) code=\(ns.code) cancelled=\(token.check()) reason=\(failure ?? error.localizedDescription)")
                 DiagnosticCenter.flush()

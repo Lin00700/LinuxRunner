@@ -434,8 +434,8 @@ struct InstalledDistributionCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(name).font(.headline).foregroundColor(.primary).lineLimit(1)
-                    if active { StatusChip(text: "Active", color: .green) }
-                    else if nextLaunch { StatusChip(text: "Next launch", color: .accentColor) }
+                    if active { StatusChip(text: "运行中", color: .green) }
+                    else if nextLaunch { StatusChip(text: "下次启动", color: .accentColor) }
                 }
                 Text([version, size].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundColor(.secondary).lineLimit(1)
                 if let desktop { Label(desktop, systemImage: "macwindow").font(.caption).foregroundColor(.secondary).lineLimit(1) }
@@ -714,7 +714,7 @@ struct SystemResourcesView: View {
             Label("高于推荐值。当桌面和 GPU 也占用内存时，大型程序可能被 iOS 关闭。", systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
         case .over:
-            Label("More than iOS currently allows LinuxRunner (\(allowanceMB.map(Self.format) ?? "")). Programs that use it can make iOS close LinuxRunner.", systemImage: "xmark.octagon.fill")
+            Label("超过 iOS 当前允许 LinuxRunner 使用的内存（\(allowanceMB.map(Self.format) ?? "")）。使用这些内存的程序可能导致 iOS 关闭 LinuxRunner。", systemImage: "xmark.octagon.fill")
                 .font(.footnote).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1432,7 +1432,7 @@ enum RemotePairingPort {
         if NSClassFromString("NSExtension") == nil { dlopen("/System/Library/Frameworks/ExtensionFoundation.framework/ExtensionFoundation", RTLD_NOW) }
         guard let type = NSClassFromString("NSExtension") else { fail("iOS 未提供 JIT 助手所需的应用扩展服务。"); return }
         let factory = unsafeBitCast(type as AnyObject, to: LRExtensionClassShim.self)
-        guard let found = try? factory.extension(withIdentifier: identifier) else { fail("iOS could not find the JIT helper (\(identifier)). Reinstall LinuxRunner with its app extensions."); return }
+        guard let found = try? factory.extension(withIdentifier: identifier) else { fail("iOS 找不到 JIT 助手（\(identifier)）。请重新安装 LinuxRunner 并保留其应用扩展。"); return }
         let shim = unsafeBitCast(found, to: LRExtensionShim.self)
         live.append(found)
         var finished = false
@@ -1448,7 +1448,7 @@ enum RemotePairingPort {
             let reply = (items?.first as? NSExtensionItem)?.userInfo ?? [:]
             finish(Reply(ok: reply["lr-jit-ok"] as? Bool ?? false, message: reply["lr-jit-message"] as? String ?? "JIT 助手结束时没有返回结果。", txm: reply["lr-jit-txm"] as? Bool))
         }
-        shim.setRequestCancellationBlock { _, error in finish(Reply(ok: false, message: "The JIT helper stopped: \(error?.localizedDescription ?? "cancelled")", txm: nil)) }
+        shim.setRequestCancellationBlock { _, error in finish(Reply(ok: false, message: "JIT 助手已停止：\(error?.localizedDescription ?? "已取消")", txm: nil)) }
         shim.setRequestInterruptionBlock { _ in finish(Reply(ok: false, message: "JIT 助手意外停止，请重试。", txm: nil)) }
         let item = NSExtensionItem(); item.userInfo = info
         shim.beginExtensionRequest(withInputItems: [item]) { uuid in
@@ -1580,7 +1580,7 @@ enum RemotePairingPort {
         phase = .pin(pin)
         if UIApplication.shared.applicationState != .active {
             let content = UNMutableNotificationContent()
-            content.title = "LinuxRunner pairing code: \(pin)"; content.body = "请在你的 \(Self.deviceKind) 上输入此代码以完成配对。"
+            content.title = "LinuxRunner 配对代码：\(pin)"; content.body = "请在你的 \(Self.deviceKind) 上输入此代码以完成配对。"
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "lr-pairing", content: content, trigger: nil))
         }
     }
@@ -1594,7 +1594,7 @@ enum RemotePairingPort {
                 LRRuntimeBridge.logCategory("JIT", event: "设备内配对已完成")
             } else { phase = .failed("配对已完成，但 LinuxRunner 无法保存配对文件。") }
         case 2: if active { phase = .idle }
-        default: phase = .failed(message.map { "Pairing failed: \($0)" } ?? "配对失败，请重试。")
+        default: phase = .failed(message.map { "配对失败：\($0)" } ?? "配对失败，请重试。")
         }
         if grace != .invalid { UIApplication.shared.endBackgroundTask(grace); grace = .invalid }
     }

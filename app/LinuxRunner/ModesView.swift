@@ -245,7 +245,7 @@ struct ModesView: View {
                 }
             }
         case "rdp" where active(mode):
-            connectionBox(rows: [("Computer", "\(Self.wifiAddress() ?? "iPhone Wi-Fi address"):\(status["rdp.port"] ?? "3389")"),
+            connectionBox(rows: [("计算机", "\(Self.wifiAddress() ?? "iPhone 的 Wi-Fi 地址"):\(status["rdp.port"] ?? "3389")"),
                                  ("密码", LRRuntimeBridge.desktopSessionPassword() ?? "请先打开桌面")])
             Text("用任意远程桌面应用连接，然后在出现的 LinuxRunner 登录界面输入此密码（应用自身的用户名和密码留空）。每次启动桌面时密码都会变化。")
                 .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -253,7 +253,7 @@ struct ModesView: View {
             notice("请先打开桌面；RDP 模式共享正在运行的桌面。", symbol: "macwindow", color: .blue)
         case "ssh" where active(mode):
             let user = LRRuntimeBridge.defaultLinuxUser()
-            connectionBox(rows: [("Command", "ssh -p \(status["ssh.port"] ?? "2222") \(user == "root" || user.isEmpty ? "user" : user)@\(Self.wifiAddress() ?? "iPhone-IP")"),
+            connectionBox(rows: [("命令", "ssh -p \(status["ssh.port"] ?? "2222") \(user == "root" || user.isEmpty ? "user" : user)@\(Self.wifiAddress() ?? "iPhone-IP")"),
                                  ("密码", "你的 Linux 用户密码")])
         case "liftoff" where active(mode):
             let port = status["liftoff.port"] ?? "8080"
@@ -263,18 +263,18 @@ struct ModesView: View {
                 if let qr = Self.qrCode(lan) {
                     Image(uiImage: qr).interpolation(.none).resizable().frame(width: 84, height: 84)
                         .padding(6).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
-                        .accessibilityLabel("QR code for \(lan)")
+                        .accessibilityLabel("二维码：\(lan)")
                 }
             }
         case "pocket" where active(mode):
             let ip = Self.wifiAddress() ?? "iPhone-IP"
             if status["pocket_smb"] == "running" {
                 Text("Finder、Windows 和“文件”（SMB）").font(.caption.weight(.semibold)).foregroundColor(.secondary)
-                connectionBox(rows: [("Server", "smb://\(ip)"), ("User", status["pocket_smb.user"] ?? "你的 Linux 用户"), ("密码", status["pocket.password"] ?? "…")])
+                connectionBox(rows: [("服务器", "smb://\(ip)"), ("用户名", status["pocket_smb.user"] ?? "你的 Linux 用户"), ("密码", status["pocket.password"] ?? "…")])
             }
             Text("网页浏览器和 WebDAV 应用").font(.caption.weight(.semibold)).foregroundColor(.secondary)
-            connectionBox(rows: [("Address", "http://\(ip):\(status["pocket.port"] ?? "8081")"),
-                                 ("User", status["pocket.user"] ?? "linuxrunner"),
+            connectionBox(rows: [("地址", "http://\(ip):\(status["pocket.port"] ?? "8081")"),
+                                 ("用户名", status["pocket.user"] ?? "linuxrunner"),
                                  ("密码", status["pocket.password"] ?? "…")])
             HStack(spacing: 8) {
                 metric("folder", Self.folderLabel((status["pocket.folder"] ?? folder(mode)).replacingOccurrences(of: "+", with: " ")))
@@ -415,7 +415,7 @@ struct ModesView: View {
             if !installed(mode) {
                 primary("安装", symbol: "arrow.down.circle.fill", colors: mode.colors) { install(mode) }.disabled(disabled)
             } else if mode.id == "arcadia" {
-                primary("Play", symbol: "gamecontroller.fill", colors: mode.colors) { launchArcadia() }.disabled(!running)
+                primary("游玩", symbol: "gamecontroller.fill", colors: mode.colors) { launchArcadia() }.disabled(!running)
                 secondary("更新", symbol: "arrow.triangle.2.circlepath") { install(mode) }.disabled(disabled)
             } else if mode.id == "liftoff" && active(mode) {
                 primary("在 Safari 中打开", symbol: "safari.fill", colors: mode.colors) {
@@ -429,7 +429,7 @@ struct ModesView: View {
                 secondary("Restart", symbol: "arrow.clockwise") { command(["start", mode.id], mode) }.disabled(disabled)
                 secondary(busy == mode.id ? "…" : "停止", symbol: "stop.fill") { command(["stop", mode.id], mode) }.disabled(disabled)
             } else if isService(mode) {
-                primary(busy == mode.id ? "正在启动…" : "Start", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }.disabled(disabled)
+                primary(busy == mode.id ? "正在启动…" : "启动", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }.disabled(disabled)
                 Menu {
                     Button { logMode = mode } label: { Label("显示日志", systemImage: "doc.text") }
                     Button { install(mode) } label: { Label("更新", systemImage: "arrow.triangle.2.circlepath") }
@@ -444,7 +444,7 @@ struct ModesView: View {
             } else if active(mode) {
                 primary(busy == mode.id ? "正在停止…" : "停止", symbol: "stop.fill", colors: [.red, .orange]) { command(["stop", mode.id], mode) }.disabled(disabled)
             } else {
-                primary(busy == mode.id ? "正在启动…" : "Start", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }
+                primary(busy == mode.id ? "正在启动…" : "启动", symbol: "play.fill", colors: mode.colors) { command(["start", mode.id], mode) }
                     .disabled(disabled || (mode.id == "rdp" && status["desktop"] != "running"))
             }
         }

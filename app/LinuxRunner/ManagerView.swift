@@ -900,7 +900,7 @@ struct ManagerView: View {
                     if let result = environment.lastBootResult { detailRow("上次启动结果", result) }
                     if let gui = environment.guiAvailability { detailRow("图形", gui) }
                     if let desktop = environment.desktopAvailability { detailRow("桌面", desktop) }
-                    detailRow("Created", environment.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    detailRow("创建时间", environment.createdAt.formatted(date: .abbreviated, time: .shortened))
                     if let last = environment.lastBootedAt { detailRow("上次启动", last.formatted(date: .abbreviated, time: .shortened)) }
                 }
                 DisclosureGroup("Launchers") {
@@ -1875,8 +1875,8 @@ struct ExecutionEngineView: View {
             if compiled {
                 HStack(spacing: 20) {
                     metric("运行中", active ? "JIT" : "解释器")
-                    metric("Debugger", debugger ? "Attached" : "None")
-                    metric("Translated", "\((report["blocks"] as? NSNumber)?.uint64Value ?? 0)")
+                    metric("调试器", debugger ? "已连接" : "None")
+                    metric("已翻译", "\((report["blocks"] as? NSNumber)?.uint64Value ?? 0)")
                 }.padding(.top, 4)
             }
         }
@@ -1900,7 +1900,7 @@ struct ExecutionEngineView: View {
     }
 
     private var activationCard: some View {
-        card("Activate", symbol: "bolt.circle.fill", colors: [.yellow, .orange]) {
+        card("激活", symbol: "bolt.circle.fill", colors: [.yellow, .orange]) {
             if builtInReady {
                 Button { enableBuiltIn() } label: {
                     HStack(spacing: 8) {
@@ -2080,7 +2080,7 @@ struct ExecutionEngineView: View {
             row("运行时状态", report["state"] as? String ?? "")
             row("原生代码", "\((report["code_kb"] as? NSNumber)?.uint64Value ?? 0) KB")
             row("原生代码段", "\((report["segments"] as? NSNumber)?.uint64Value ?? 0)")
-            row("Method", txm ? "已准备区域（TXM，universal.js）" : "经典模式（调试器辅助）")
+            row("方式", txm ? "已准备区域（TXM，universal.js）" : "经典模式（调试器辅助）")
             row("StikDebug", stikDebugInstalled ? "已安装" : "未找到")
             row("内置助手", BuiltInJIT.unavailableReason == nil ? (builtIn.hasPairingFile ? "就绪" : "需要配对文件") : "Unavailable")
             row("iOS", report["os"] as? String ?? "")
@@ -2101,7 +2101,7 @@ struct ExecutionEngineView: View {
     }
 
     private var compatibilityCard: some View {
-        card("Compatibility", symbol: "iphone.gen3", colors: [.teal, .green]) {
+        card("兼容性", symbol: "iphone.gen3", colors: [.teal, .green]) {
             Text("JIT 在 StikDebug 支持的 iOS 版本上可用；在 iOS 26 及更高版本上，较新的设备使用其 universal.js 脚本。激活时需要 Wi-Fi 和 LocalDevVPN；激活后会一直保持到 LinuxRunner 关闭。JIT 会把客户机代码翻译为原生 ARM64，无法处理的代码回退到解释器，因此两种方式下程序行为一致。实际提速幅度取决于工作负载。")
                 .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
@@ -2301,7 +2301,7 @@ private struct DesktopControlSettings: View {
         NavigationView {
             Form {
                 Section("状态") {
-                    LabeledContentRow("Session", value: value("state"))
+                    LabeledContentRow("会话", value: value("state"))
                     LabeledContentRow("主机温度状态", value: health["host_thermal_state"] as? String ?? "未报告")
                     LabeledContentRow("发行版", value: LRRuntimeBridge.activeEnvironmentIsArch() ? "Arch Linux ARM" : LRRuntimeBridge.activeEnvironmentIsKali() ? "Kali Linux ARM64" : LRRuntimeBridge.activeEnvironmentIsUbuntu() ? "Ubuntu ARM64" : LRRuntimeBridge.activeEnvironmentIsDebian() ? "Debian ARM64" : LRRuntimeBridge.activeEnvironmentIsFedora() ? "Fedora ARM64" : "Alpine ARM64")
                     LabeledContentRow("桌面", value: value("desktopEnvironment"))
@@ -2353,7 +2353,7 @@ private struct DesktopControlSettings: View {
                 }
                 Section { NavigationLink("文件共享", destination: DesktopFileSharingDestination()) }
                 Section("高级") {
-                    LabeledContentRow("Presentation", value: value("presenter"))
+                    LabeledContentRow("呈现方式", value: value("presenter"))
                     NavigationLink("客户机图形后端", destination: GraphicsSettingsView())
                     Text(value("statusDetail")).font(.caption).textSelection(.enabled)
                     Text("更改查看器不会替换 X11，也不会创建另一个 Linux 会话。连接状态不代表 GPU 占用或无线性能。").font(.caption).foregroundColor(.secondary)
@@ -2673,12 +2673,12 @@ private struct NoticesView: View {
         ("ios-linuxkit (Rui Carmo)", "LinuxRunner 的直接上游，其本身也源自 iSH。许可证条款与 iSH 相同。"),
         ("Linux 内核头文件", "GNU GPL 第 2 版，附 Linux 系统调用说明。"),
         ("xterm.js, hterm, ghostty-web", "终端前端：MIT（xterm.js）、BSD 3-Clause（hterm，The Chromium OS Authors）、ghostty-web（见项目声明）。"),
-        ("Fira Code and JetBrains Mono (Nerd Fonts)", "SIL Open Font License 1.1。"),
-        ("Alpine Linux minirootfs 3.24.2 (bundled)", "BusyBox、apk-tools、alpine-baselayout、scanelf：GPL-2.0；musl：MIT；OpenSSL：Apache-2.0；zlib：Zlib；ca-certificates：MPL-2.0 和 MIT。来源：Alpine aports。"),
+        ("Fira Code 与 JetBrains Mono（Nerd Fonts）", "SIL Open Font License 1.1。"),
+        ("Alpine Linux minirootfs 3.24.2（内置）", "BusyBox、apk-tools、alpine-baselayout、scanelf：GPL-2.0；musl：MIT；OpenSSL：Apache-2.0；zlib：Zlib；ca-certificates：MPL-2.0 和 MIT。来源：Alpine aports。"),
         ("libarchive", "BSD 2-Clause 许可证。"),
-        ("glslang and SPIRV-Cross", "BSD 3-Clause / Apache 2.0（见下方声明）。"),
-        ("Mesa (guest graphics, installed from Debian)", "MIT 许可证。"),
-        ("Debian and Alpine packages", "从发行版官方软件源安装，遵循各软件包自身的许可证（Linux 中的 /usr/share/doc/<软件包>/copyright）。"),
+        ("glslang 与 SPIRV-Cross", "BSD 3-Clause / Apache 2.0（见下方声明）。"),
+        ("Mesa（客户机图形，从 Debian 安装）", "MIT 许可证。"),
+        ("Debian 与 Alpine 软件包", "从发行版官方软件源安装，遵循各软件包自身的许可证（Linux 中的 /usr/share/doc/<软件包>/copyright）。"),
     ]
     private var bundled: [(String, String)] {
         guard let support = Bundle.main.url(forResource: "GUISupport", withExtension: "bundle") else { return [] }
@@ -2756,9 +2756,9 @@ private struct AudioSettingsView: View {
             Section("当前会话") {
                 valueRow("状态", value: audio["state"] as? String ?? "没有正在运行的会话")
                 if let played = audio["played_ms"] as? Int, played > 0 {
-                    valueRow("Played", value: String(format: "%.1f s", Double(played) / 1000))
+                    valueRow("已播放", value: String(format: "%.1f s", Double(played) / 1000))
                     valueRow("为降低延迟而丢弃", value: String(format: "%.1f s", Double(audio["dropped_ms"] as? Int ?? 0) / 1000))
-                    valueRow("Underruns", value: "\(audio["underruns"] as? Int ?? 0)")
+                    valueRow("欠载次数", value: "\(audio["underruns"] as? Int ?? 0)")
                 }
                 if let error = audio["last_error"] as? String, !error.isEmpty { Text(error).font(.footnote).foregroundStyle(.orange) }
             }
@@ -3999,7 +3999,7 @@ struct TaskManagerView: View {
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 tile("\(sampler.processes.count)", "Processes", "square.stack.3d.up.fill", TaskStyle.frost)
-                tile("\(sampler.processes.reduce(0) { $0 + $1.threads })", "Threads", "point.3.connected.trianglepath.dotted", Color(red: 0.75, green: 0.45, blue: 1))
+                tile("\(sampler.processes.reduce(0) { $0 + $1.threads })", "线程", "point.3.connected.trianglepath.dotted", Color(red: 0.75, green: 0.45, blue: 1))
                 tile(sampler.footprint > 0 ? Self.bytes(Double(sampler.footprint) / 1024) : "—", "应用内存（iOS）", "memorychip", TaskStyle.yellow)
                 tile((gpu["device"] as? Bool ?? false) ? "Metal GPU" : "软件", "图形", "cube.transparent.fill", (gpu["device"] as? Bool ?? false) ? TaskStyle.green : TaskStyle.dim)
             }
@@ -4092,7 +4092,7 @@ struct TaskManagerView: View {
                 AreaChart(values: sampler.memoryHistory, color: TaskStyle.green).frame(height: 120)
                 Text("客户机私有内存（共享映射单独计算）").font(.caption).foregroundColor(TaskStyle.dim)
             }
-            card("Notes", systemImage: "info.circle") {
+            card("说明", systemImage: "info.circle") {
                 Text("iOS 公开 API 无法测量 GPU 占用，因此不显示。数值每 \(Int(TaskSampler.interval)) 秒刷新。").font(.caption).foregroundColor(TaskStyle.dim)
             }
         }.padding(.horizontal).padding(.bottom, 16) }
@@ -4117,7 +4117,7 @@ private struct ProcessDetailView: View {
                 Section("进程") {
                     DetailRow("名称", value: process.name); DetailRow("PID", value: "\(process.id)")
                     DetailRow("父进程 PID", value: "\(process.ppid)"); DetailRow("用户 ID", value: "\(process.uid)")
-                    DetailRow("State", value: process.stateName); DetailRow("Threads", value: "\(process.threads)")
+                    DetailRow("状态", value: process.stateName); DetailRow("线程", value: "\(process.threads)")
                 }
                 Section("资源") {
                     DetailRow("当前 CPU", value: String(format: "单核的 %.1f%%", process.cpuPercent))

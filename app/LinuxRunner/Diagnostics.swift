@@ -57,7 +57,7 @@ struct GuestCrashReport: Codable, Identifiable {
     var metadata: [String: String]
     var context: [String]
     var signal: Int { Int(metadata["signal"] ?? "0") ?? 0 }
-    var application: String { metadata["application"] ?? "Linux application" }
+    var application: String { metadata["application"] ?? "Linux 应用" }
     var category: String {
         if signal == 4 { return "非法或不支持的指令" }
         if signal == 11 || signal == 7 { return "内存访问违规" }
@@ -270,7 +270,7 @@ import SwiftUI
             report.metadata["signal"] = String(signal)
             if signal == 0 { report.metadata["exit_code"] = String(exitCode) }
             // A nonzero exit status alone is ordinary Unix behaviour (grep found
-            // nothing, a readiness probe polled "not yet", test failed). Keep it
+            // nothing, a readiness probe polled "尚未", test failed). Keep it
             // only with evidence of a failure; crashes (signals) are always kept.
             // Recording every such exit evicted real crash reports and showed
             // "desktop-probe exited with status 1" banners during desktop start.

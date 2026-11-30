@@ -218,7 +218,7 @@ enum FedoraImageDownload {
                 fraction = 1; message = "Fedora 已导入。请重新启动以校验基础文件系统并配置账户。"
                 LRRuntimeBridge.logCategory("INSTALL", event: "Fedora 已认证镜像导入完成")
             } catch {
-                failure = error is CancellationError || token.check() ? "Installation cancelled. Saved download segments are retained for retry; existing environments are preserved." : error.localizedDescription
+                failure = error is CancellationError || token.check() ? "安装已取消。已保存的下载分段会保留以便重试；现有环境均已保留。" : error.localizedDescription
                 LRRuntimeBridge.logCategory("INSTALL", event: failure ?? "Fedora 安装失败")
             }
         }

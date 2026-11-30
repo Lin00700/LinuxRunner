@@ -125,7 +125,7 @@ struct EmbeddedCompatibilityView: View {
         Entry(name: "通过 USB-MIDI 适配器烧录开发板（esptool、avrdude）", status: "Partial", detail: "适配器会在两个 GPIO 上镜像 DTR/RTS，并接到目标板的复位和启动引脚（ESP32 的 EN/IO0，AVR 的 RESET），即 USB 串口板常用的自动复位电路。尚未用硬件测试。", level: 1),
         Entry(name: "直接插入的 USB 串口芯片（CH340、CP210x、FTDI、原生 USB CDC-ACM）", status: "不支持", detail: "iOS 不允许普通应用以 USB 主机方式访问这些芯片。DriverKit USB 驱动需要 Apple 逐案授予的权限，且仅在 Apple 芯片 iPad 上运行。请在手机和开发板之间使用 USB-MIDI 适配器。", level: 0),
         Entry(name: "经典蓝牙串口（HC-05/HC-06、ESP32 BluetoothSerial SPP）", status: "不支持", detail: "iOS 仅向 MFi 认证配件开放经典蓝牙 SPP。", level: 0),
-        Entry(name: "MFi 配件（外部配件）", status: "Not available", detail: "需要应用指定协议的认证配件；开发板不属于此类。", level: 0),
+        Entry(name: "MFi 配件（外部配件）", status: "不可用", detail: "需要应用指定协议的认证配件；开发板不属于此类。", level: 0),
     ]
     var body: some View {
         List {

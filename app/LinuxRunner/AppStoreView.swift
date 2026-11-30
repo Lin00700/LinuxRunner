@@ -315,7 +315,7 @@ struct AppStoreView: View {
             }
         }
         if !model.catalog.isEmpty {
-            Section { Text("Listed apps are the ones \(environment?.distribution ?? "this distribution")'s repositories offer right now. Search finds every other package. Installation uses \(model.packageManager); running an app on LinuxRunner is not guaranteed for every package.").font(.footnote).foregroundColor(.secondary) }
+            Section { Text("下列应用是 \(environment?.distribution ?? "此发行版") 的软件源当前提供的应用。搜索可以找到其他所有软件包。安装使用 \(model.packageManager)；并非每个软件包都保证能在 LinuxRunner 上运行。").font(.footnote).foregroundColor(.secondary) }
         }
     }
     @ViewBuilder private var searchSection: some View {
@@ -341,7 +341,7 @@ struct AppStoreView: View {
             }
         }
         let filtered = query.isEmpty ? model.installed : model.installed.filter { $0.name.localizedCaseInsensitiveContains(query) }
-        Section("All Packages (\(filtered.count))") {
+        Section("全部软件包（\(filtered.count)）") {
             ForEach(filtered.prefix(2000)) { record in
                 Button { selected = catalogEntry(StoreItem(record: record)) } label: {
                     VStack(alignment: .leading, spacing: 2) { Text(record.name).font(.callout); Text(record.version).font(.caption2).foregroundColor(.secondary) }
@@ -482,10 +482,10 @@ struct StoreDetailView: View {
                 if let reviewing { planSection(reviewing) }
                 if applying != nil { progressSection }
                 Section("信息") {
-                    row("Version", item.version.isEmpty ? "—" : item.version)
-                    row("Architecture", item.architecture.isEmpty ? "—" : item.architecture)
+                    row("版本", item.version.isEmpty ? "—" : item.version)
+                    row("架构", item.architecture.isEmpty ? "—" : item.architecture)
                     row("状态", installedNow ? "已安装" : "未安装")
-                    row("Source", "\(model.packageManager) · 已配置的软件源")
+                    row("来源", "\(model.packageManager) · 已配置的软件源")
                     row("发行版", (try? EnvironmentCatalog.read(LRRuntimeBridge.catalogURL()))?.environments.first(where: { $0.rootfsName == LRRuntimeBridge.activeRootName() })?.name ?? (LRRuntimeBridge.activeDistributionID() ?? "Linux"))
                     if !item.summary.isEmpty { Text(item.summary).font(.callout) }
                 }
@@ -523,10 +523,10 @@ struct StoreDetailView: View {
                 let removals = model.plan.filter { $0.action == "remove" }
                 let others = model.plan.filter { $0.action != "remove" }
                 if model.plan.isEmpty { Text("无需更改：\(item.package) 已处于所需状态。").foregroundColor(.secondary) }
-                if !others.isEmpty { Text("\(others.count) package\(others.count == 1 ? "" : "s") will be installed or updated").font(.subheadline.weight(.semibold)) }
+                if !others.isEmpty { Text("将安装或更新 \(others.count) 个软件包").font(.subheadline.weight(.semibold)) }
                 ForEach(others) { change in HStack { Image(systemName: change.action == "upgrade" ? "arrow.up.circle" : "plus.circle").foregroundColor(.green); Text(change.package); Spacer(); Text(change.version).font(.caption).foregroundColor(.secondary) } }
                 if !removals.isEmpty {
-                    Text("\(removals.count) package\(removals.count == 1 ? "" : "s") will be removed").font(.subheadline.weight(.semibold)).foregroundColor(.red)
+                    Text("将移除 \(removals.count) 个软件包").font(.subheadline.weight(.semibold)).foregroundColor(.red)
                     ForEach(removals) { change in HStack { Image(systemName: "minus.circle").foregroundColor(.red); Text(change.package); Spacer(); Text(change.version).font(.caption).foregroundColor(.secondary) } }
                     if kind == "remove" && removals.count > 1 { Text("其他已安装的软件包依赖 \(item.package)，会随之移除。").font(.footnote).foregroundColor(.orange) }
                 }
