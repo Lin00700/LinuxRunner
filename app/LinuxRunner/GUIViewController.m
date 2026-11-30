@@ -1275,7 +1275,8 @@ static NSString *DesktopDegradedNotice(NSString *state);
     UIStackView *arrows=[UIStackView new];arrows.spacing=4;arrows.distribution=UIStackViewDistributionFillEqually;
     for(NSString *title in @[@"Keyboard",@"Esc",@"Tab",@"Shift",@"Ctrl",@"Alt",@"Super",@"←",@"↑",@"↓",@"→",@"Close"]){UIButton *b=[UIButton buttonWithType:UIButtonTypeSystem];[b setTitle:title forState:UIControlStateNormal];b.titleLabel.font=[UIFont systemFontOfSize:12];b.accessibilityIdentifier=[@"GUI " stringByAppendingString:title];
         if([@[@"Shift",@"Ctrl",@"Alt",@"Super"] containsObject:title])[_modifierButtons addObject:b];
-        if([title isEqual:@"Keyboard"]){[b setTitle:@"" forState:UIControlStateNormal];[b setImage:[UIImage systemImageNamed:@"keyboard"] forState:UIControlStateNormal];b.accessibilityLabel=@"Keyboard";}[b addTarget:self action:@selector(tool:) forControlEvents:UIControlEventTouchUpInside];[b.heightAnchor constraintEqualToConstant:44].active=YES;
+        if([title isEqual:@"Keyboard"]){[b setTitle:@"" forState:UIControlStateNormal];[b setImage:[UIImage systemImageNamed:@"keyboard"] forState:UIControlStateNormal];b.accessibilityLabel=@"键盘";}
+        if([title isEqual:@"Close"]){[b setTitle:@"关闭" forState:UIControlStateNormal];b.accessibilityLabel=@"关闭";}[b addTarget:self action:@selector(tool:) forControlEvents:UIControlEventTouchUpInside];[b.heightAnchor constraintEqualToConstant:44].active=YES;
         if([@[@"←",@"↑",@"↓",@"→"] containsObject:title])[arrows addArrangedSubview:b];else [toolbar addArrangedSubview:b];}
     [_stack addArrangedSubview:toolbar];[_stack addArrangedSubview:arrows];[_compactControls addObject:arrows];
     UISegmentedControl *secondary=[[UISegmentedControl alloc] initWithItems:@[@"Right click: long press",@"Right click: two-finger tap"]];secondary.selectedSegmentIndex=0;[secondary addTarget:self action:@selector(secondaryMode:) forControlEvents:UIControlEventValueChanged];[_stack addArrangedSubview:secondary];[_compactControls addObject:secondary];
@@ -1362,8 +1363,8 @@ static NSString *DesktopDegradedNotice(NSString *state);
     _startTitle=[UILabel new];_startTitle.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];_startTitle.numberOfLines=0;_startTitle.textAlignment=NSTextAlignmentCenter;_startTitle.adjustsFontForContentSizeCategory=YES;
     _startDetail=[UILabel new];_startDetail.font=[UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];_startDetail.textColor=UIColor.secondaryLabelColor;_startDetail.numberOfLines=0;_startDetail.textAlignment=NSTextAlignmentCenter;_startDetail.adjustsFontForContentSizeCategory=YES;
     _startButtons=[UIStackView new];_startButtons.spacing=20;
-    UIButton *retry=[UIButton buttonWithType:UIButtonTypeSystem];[retry setTitle:@"Retry" forState:UIControlStateNormal];retry.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];[retry addTarget:self action:@selector(retryDesktopStart) forControlEvents:UIControlEventTouchUpInside];
-    UIButton *details=[UIButton buttonWithType:UIButtonTypeSystem];[details setTitle:@"Details" forState:UIControlStateNormal];[details addTarget:self action:@selector(desktopStartDetails) forControlEvents:UIControlEventTouchUpInside];
+    UIButton *retry=[UIButton buttonWithType:UIButtonTypeSystem];[retry setTitle:@"重试" forState:UIControlStateNormal];retry.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];[retry addTarget:self action:@selector(retryDesktopStart) forControlEvents:UIControlEventTouchUpInside];
+    UIButton *details=[UIButton buttonWithType:UIButtonTypeSystem];[details setTitle:@"详情" forState:UIControlStateNormal];[details addTarget:self action:@selector(desktopStartDetails) forControlEvents:UIControlEventTouchUpInside];
     [_startButtons addArrangedSubview:retry];[_startButtons addArrangedSubview:details];
     for(UIView *v in @[_startSpinner,_startTitle,_startDetail,_startButtons])[stack addArrangedSubview:v];
     [panel.contentView addSubview:stack];[self.view addSubview:panel];_startPanel=panel;
@@ -1766,7 +1767,7 @@ static NSString *ShellQuote(NSString *value){return [NSString stringWithFormat:@
     NSArray *defaults=@[@"/usr/bin/xterm",@"[]",@"/root",@"{}",@""];
     for(unsigned i=0;i<5;i++){[editor addTextFieldWithConfigurationHandler:^(UITextField *f){f.placeholder=labels[i];f.accessibilityIdentifier=labels[i];f.text=defaults[i];f.autocorrectionType=UITextAutocorrectionTypeNo;f.autocapitalizationType=UITextAutocapitalizationTypeNone;}];}
     [editor addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    [editor addAction:[UIAlertAction actionWithTitle:@"Run" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
+    [editor addAction:[UIAlertAction actionWithTitle:@"运行" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){
         NSArray *fields=editor.textFields;NSString *executable=[fields[0] text],*directory=[fields[2] text];
         id args=[NSJSONSerialization JSONObjectWithData:[[fields[1] text] dataUsingEncoding:NSUTF8StringEncoding] options:NSJSONReadingFragmentsAllowed error:nil];
         id env=[NSJSONSerialization JSONObjectWithData:[[fields[3] text] dataUsingEncoding:NSUTF8StringEncoding] options:NSJSONReadingFragmentsAllowed error:nil];
@@ -2502,15 +2503,15 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
 - (UIAlertController *)desktopOptionsMenu {
     NSString *hint=_trackpadRequested?@"Waiting for external desktop output. You can cancel below.":nil;
     UIAlertController *menu=[UIAlertController alertControllerWithTitle:nil message:hint preferredStyle:UIAlertControllerStyleActionSheet];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Start / Reconnect Desktop" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){[self performDesktopAction:@"start"];}]];
+    [menu addAction:[UIAlertAction actionWithTitle:@"启动 / 重新连接桌面" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){[self performDesktopAction:@"start"];}]];
     [menu addAction:[UIAlertAction actionWithTitle:_surface.relativeTouchpad?@"Show Desktop on This Device":_trackpadRequested?@"Cancel Trackpad Connection":@"Use iPhone as Trackpad" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){[self performDesktopAction:@"touchpad"];}]];
     for(NSArray *item in @[@[@"Wireless Display",@"wireless"],@[@"Paste Clipboard Text",@"clipboard"]]){
         UIAlertAction *action=[UIAlertAction actionWithTitle:item[0] style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){[self performDesktopAction:item[1]];}];
         if([item[1] isEqual:@"clipboard"])action.enabled=_client&&_surface.pixelWidth&&_surface.pixelHeight;
         [menu addAction:action];
     }
-    [menu addAction:[UIAlertAction actionWithTitle:@"Task Manager" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){UIViewController *tasks=[LinuxRunnerShell makeTaskManagerController];tasks.modalPresentationStyle=UIModalPresentationPageSheet;[self presentViewController:tasks animated:YES completion:nil];}]];
-    [menu addAction:[UIAlertAction actionWithTitle:@"Desktop Settings…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){UIViewController *settings=[LinuxRunnerShell makeDesktopSettingsWithController:self];settings.modalPresentationStyle=UIModalPresentationPageSheet;[self presentViewController:settings animated:YES completion:nil];}]];
+    [menu addAction:[UIAlertAction actionWithTitle:@"任务管理器" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){UIViewController *tasks=[LinuxRunnerShell makeTaskManagerController];tasks.modalPresentationStyle=UIModalPresentationPageSheet;[self presentViewController:tasks animated:YES completion:nil];}]];
+    [menu addAction:[UIAlertAction actionWithTitle:@"桌面设置…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){UIViewController *settings=[LinuxRunnerShell makeDesktopSettingsWithController:self];settings.modalPresentationStyle=UIModalPresentationPageSheet;[self presentViewController:settings animated:YES completion:nil];}]];
     [menu addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     return menu;
 }
@@ -2522,8 +2523,8 @@ static UIButton *LRSquareButton(NSString *symbol,NSString *label,UIColor *tint){
     [self presentViewController:menu animated:YES completion:nil];
 }
 - (void)wirelessDisplayHelp {
-    UIAlertController *help=[UIAlertController alertControllerWithTitle:@"Wireless Linux Desktop" message:@"Connect this device and an AirPlay-compatible TV, Apple TV or Mac to the same Wi-Fi. Open iOS Control Center → Screen Mirroring and choose the receiver. Enter any passcode in iOS.\n\nWhen iOS supplies a separate display, enable External Desktop Output in Settings → Devices and use this menu’s touchpad option. Otherwise, use full-screen mirroring: the receiver shows this device’s view. Miracast-only receivers are not supported." preferredStyle:UIAlertControllerStyleAlert];
-    [help addAction:[UIAlertAction actionWithTitle:@"Use Full-Screen Desktop" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){self.trackpadRequested=NO;self.surface.relativeTouchpad=NO;[self.surface fitViewport];[self setImmersive:YES];}]];
+    UIAlertController *help=[UIAlertController alertControllerWithTitle:@"无线 Linux 桌面" message:@"将此设备与支持 AirPlay 的电视、Apple TV 或 Mac 连接到同一 Wi-Fi。打开 iOS 控制中心 → 屏幕镜像并选择接收设备，在 iOS 中输入任意密码。\n\n当 iOS 提供独立显示器时，请在“设置 → 设备”中开启外接桌面输出，并使用本菜单中的触控板选项。否则请使用全屏镜像：接收设备显示此设备的画面。仅支持 Miracast 的接收设备无法使用。" preferredStyle:UIAlertControllerStyleAlert];
+    [help addAction:[UIAlertAction actionWithTitle:@"使用全屏桌面" style:UIAlertActionStyleDefault handler:^(UIAlertAction *a){self.trackpadRequested=NO;self.surface.relativeTouchpad=NO;[self.surface fitViewport];[self setImmersive:YES];}]];
     [help addAction:[UIAlertAction actionWithTitle:@"Close" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:help animated:YES completion:nil];
 }

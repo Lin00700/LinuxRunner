@@ -616,8 +616,8 @@ session_failed:
                 if (clip) {
                     __weak typeof(self) weak = self;
                     b.menu = [UIMenu menuWithTitle:@"" children:@[
-                        [UIAction actionWithTitle:@"Paste" image:[UIImage systemImageNamed:@"doc.on.clipboard"] identifier:nil handler:^(UIAction *a) { [weak.termView paste:nil]; }],
-                        [UIAction actionWithTitle:@"Copy Selection" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *a) { [weak.termView copy:nil]; }]]];
+                        [UIAction actionWithTitle:@"粘贴" image:[UIImage systemImageNamed:@"doc.on.clipboard"] identifier:nil handler:^(UIAction *a) { [weak.termView paste:nil]; }],
+                        [UIAction actionWithTitle:@"复制所选内容" image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil handler:^(UIAction *a) { [weak.termView copy:nil]; }]]];
                     b.showsMenuAsPrimaryAction = YES;
                 } else [b addTarget:self action:@selector(hideKeyboard:) forControlEvents:UIControlEventTouchUpInside];
                 [line addArrangedSubview:b]; continue;
