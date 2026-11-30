@@ -1415,6 +1415,65 @@ static NSDictionary *LRLoginAccount(NSString *name) {
 // side, as the default Linux user (mount point, item count, write/read/delete
 // probe). A difference shows where the bridge breaks; logged as FILES.
 static int LRDatalessPolicyResult = -1;
+
+// MARK: - iOS 26 continued processing (runtime-resolved)
+
+BOOL LRScheduleContinuedProcessing(NSString *identifier, NSString *title, NSString *subtitle,
+                                   void (^onStart)(BGTask *task)) {
+    if (@available(iOS 26.0, *)) {
+        Class requestClass = NSClassFromString(@"BGContinuedProcessingTaskRequest");
+        SEL initSelector = NSSelectorFromString(@"initWithIdentifier:title:subtitle:");
+        if (requestClass == Nil || ![requestClass instancesRespondToSelector:initSelector]) return NO;
+        BOOL registered = [BGTaskScheduler.sharedScheduler registerForTaskWithIdentifier:identifier
+                                                                             usingQueue:NSOperationQueue.mainQueue
+                                                                          launchHandler:^(BGTask *task) {
+            if (onStart) onStart(task);
+        }];
+        if (!registered) return NO;
+        typedef id (*LRInitIMP)(id, SEL, NSString *, NSString *, NSString *);
+        LRInitIMP construct = (LRInitIMP)[requestClass instanceMethodForSelector:initSelector];
+        id request = construct([requestClass alloc], initSelector, identifier, title, subtitle);
+        if (request == nil) return NO;
+        NSError *error = nil;
+        return [BGTaskScheduler.sharedScheduler submitTaskRequest:request error:&error];
+    }
+    return NO;
+}
+
+static Progress *LRContinuedTaskProgress(id task) {
+    if (![task respondsToSelector:NSSelectorFromString(@"progress")]) return nil;
+    id progress = [task valueForKey:@"progress"];
+    return [progress isKindOfClass:Progress.class] ? progress : nil;
+}
+
+void LRContinuedTaskSetProgress(id task, double fraction) {
+    Progress *progress = LRContinuedTaskProgress(task);
+    if (!progress) return;
+    progress.totalUnitCount = 1000;
+    progress.completedUnitCount = (int64_t)(fmin(1, fmax(0, fraction)) * 1000);
+}
+
+void LRContinuedTaskMarkComplete(id task) {
+    Progress *progress = LRContinuedTaskProgress(task);
+    if (!progress) return;
+    progress.totalUnitCount = 1000;
+    progress.completedUnitCount = 1000;
+}
+
+void LRContinuedTaskUpdateTitle(id task, NSString *title, NSString *subtitle) {
+    SEL selector = NSSelectorFromString(@"updateTitle:subtitle:");
+    if (![task respondsToSelector:selector]) return;
+    typedef void (*LRVoidIMP)(id, SEL, NSString *, NSString *);
+    ((LRVoidIMP)[task methodForSelector:selector])(task, selector, title, subtitle);
+}
+
+void LRContinuedTaskSetExpiration(id task, void (^handler)(void)) {
+    SEL selector = NSSelectorFromString(@"setExpirationHandler:");
+    if (![task respondsToSelector:selector] || !handler) return;
+    typedef void (*LRBlockIMP)(id, SEL, id);
+    ((LRBlockIMP)[task methodForSelector:selector])(task, selector, [handler copy]);
+}
+
 void LRSetDatalessMaterialization(void) {
     LRDatalessPolicyResult = setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_PROCESS, IOPOL_MATERIALIZE_DATALESS_FILES_ON) == 0 ? 1 : 0;
     LRBootEvent(LRDatalessPolicyResult ? "[FILES] dataless materialization on" : "[FILES] dataless materialization unavailable");

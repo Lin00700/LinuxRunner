@@ -97,9 +97,9 @@ import BackgroundTasks
         if !detail.isEmpty { entries[index].detail = detail }
         if let fraction { entries[index].fraction = min(1, max(0, fraction)) }
         #if canImport(BackgroundTasks)
-        if #available(iOS 26.0, *), let task = system[token] as? BGContinuedProcessingTask {
-            if let fraction { task.progress.totalUnitCount = 1000; task.progress.completedUnitCount = Int64(min(1, max(0, fraction)) * 1000) }
-            task.updateTitle(entries[index].title, subtitle: entries[index].detail)
+        if #available(iOS 26.0, *), let task = system[token] {
+            if let fraction { LRContinuedTaskSetProgress(task, fraction) }
+            LRContinuedTaskUpdateTitle(task, entries[index].title, entries[index].detail)
         }
         #endif
     }
@@ -110,9 +110,9 @@ import BackgroundTasks
         entries[index].ended = Date()
         entries[index].detail = message
         #if canImport(BackgroundTasks)
-        if #available(iOS 26.0, *), let task = system.removeValue(forKey: token) as? BGContinuedProcessingTask {
-            task.progress.totalUnitCount = 1000; task.progress.completedUnitCount = 1000
-            task.setTaskCompleted(success: success)
+        if #available(iOS 26.0, *), let task = system.removeValue(forKey: token) {
+            LRContinuedTaskMarkComplete(task)
+            (task as? BGTask)?.setTaskCompleted(success: success)
         }
         #endif
         if let assertion = assertions.removeValue(forKey: token) { UIApplication.shared.endBackgroundTask(assertion) }
@@ -139,16 +139,20 @@ import BackgroundTasks
         guard #available(iOS 26.0, *), let bundle = Bundle.main.bundleIdentifier else { return }
         let identifier = bundle + ".linuxtask." + token
         // Continued-processing registrations may happen after launch; each
-        // identifier is registered exactly once (the token is unique).
-        let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { [weak self] task in
-            guard let task = task as? BGContinuedProcessingTask else { task.setTaskCompleted(success: false); return }
+        // identifier is registered exactly once (the token is unique). The
+        // system APIs are resolved at run time (see RuntimeBridge.m), so this
+        // also compiles with an SDK older than iOS 26.
+        let subtitle = detail.isEmpty ? "Linux 任务进行中" : detail
+        let scheduled = LRScheduleContinuedProcessing(identifier, title, subtitle) { [weak self] task in
             Task { @MainActor in
-                guard let self, let index = self.entries.firstIndex(where: { $0.id == token }), self.entries[index].ended == nil else { task.setTaskCompleted(success: true); return }
+                guard let self, let index = self.entries.firstIndex(where: { $0.id == token }), self.entries[index].ended == nil else {
+                    task.setTaskCompleted(success: true)
+                    return
+                }
                 self.system[token] = task
                 self.entries[index].state = .backgroundGranted
-                task.progress.totalUnitCount = 1000
-                task.progress.completedUnitCount = Int64((self.entries[index].fraction ?? 0) * 1000)
-                task.expirationHandler = { [weak self] in
+                LRContinuedTaskSetProgress(task, self.entries[index].fraction ?? 0)
+                LRContinuedTaskSetExpiration(task) { [weak self] in
                     Task { @MainActor in
                         guard let self else { return }
                         self.system.removeValue(forKey: token)
@@ -163,11 +167,7 @@ import BackgroundTasks
                 }
             }
         }
-        guard registered else { LRRuntimeBridge.logCategory("BACKGROUND", event: "无法继续处理：标识符不在允许列表中"); return }
-        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: title, subtitle: detail.isEmpty ? "Linux 任务进行中" : detail)
-        request.strategy = .fail     // now or not at all; the assertion still applies
-        do { try BGTaskScheduler.shared.submit(request) }
-        catch { LRRuntimeBridge.logCategory("BACKGROUND", event: "continued processing not granted: \(error.localizedDescription)") }
+        if !scheduled { LRRuntimeBridge.logCategory("BACKGROUND", event: "无法继续处理：标识符不在允许列表中") }
         #endif
     }
 

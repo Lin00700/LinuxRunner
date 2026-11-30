@@ -232,4 +232,17 @@ void LRSetDatalessMaterialization(void);
 /// elapsed (NSNumber seconds), phase ("running" | "succeeded" | "failed"),
 /// error and log (NSString, failure only).
 extern NSNotificationName const LRInstallProgressNotification;
+
+#if __has_include(<BackgroundTasks/BackgroundTasks.h>)
+#import <BackgroundTasks/BackgroundTasks.h>
+/// iOS 26 continued processing, resolved at run time so the app also compiles
+/// with an older SDK (Xcode 16 / iOS 18) where the types do not exist yet.
+/// Registers and submits one continued-processing task; returns NO when the
+/// system or this SDK cannot provide it.
+FOUNDATION_EXPORT BOOL LRScheduleContinuedProcessing(NSString *identifier, NSString *title, NSString *subtitle, void (^onStart)(BGTask *task));
+FOUNDATION_EXPORT void LRContinuedTaskSetProgress(id task, double fraction);
+FOUNDATION_EXPORT void LRContinuedTaskMarkComplete(id task);
+FOUNDATION_EXPORT void LRContinuedTaskUpdateTitle(id task, NSString *title, NSString *subtitle);
+FOUNDATION_EXPORT void LRContinuedTaskSetExpiration(id task, void (^handler)(void));
+#endif
 NS_ASSUME_NONNULL_END
