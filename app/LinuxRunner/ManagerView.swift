@@ -756,7 +756,7 @@ struct ManagerView: View {
                         Text("智能代理 · RDP · SSH · 更多").font(.caption).foregroundColor(.secondary)
                     }
                 }
-                Picker(selection: $appearance) { Text("深色").tag("dark"); Text("浅色").tag("light"); Text("System").tag("system") } label: { SettingsLabel("外观", "circle.lefthalf.filled", .indigo) }
+                Picker(selection: $appearance) { Text("深色").tag("dark"); Text("浅色").tag("light"); Text("跟随系统").tag("system") } label: { SettingsLabel("外观", "circle.lefthalf.filled", .indigo) }
                 Toggle(isOn: $keepScreenAwake) { SettingsLabel("保持屏幕常亮", "sun.max.fill", .orange) }
                 Toggle(isOn: Binding(get: { LongTaskCenter.notificationsEnabled }, set: { LongTaskCenter.notificationsEnabled = $0 })) { SettingsLabel("任务完成时通知", "bell.badge.fill", .red) }
                 Toggle(isOn: $keepRunningInBackground) { SettingsLabel("在后台保持 Linux 运行", "infinity", .green) }
@@ -1690,8 +1690,8 @@ struct DeveloperDiagnosticsView: View {
                     Button("应用跟踪筛选") { LRRuntimeBridge.configureDiagnostics(Int32(level), process: Int32(pid) ?? -1, syscall: Int32(syscall) ?? -1, errorsOnly: level < 4) }
                 }
                 Section("实时日志") {
-                    Picker("类别", selection: $category) { Text("All").tag("All"); ForEach(Array(Set(entries.compactMap { $0["category"] as? String })).sorted(), id: \.self) { Text($0).tag($0) } }
-                    Picker("严重程度", selection: $severity) { Text("All").tag("All"); ForEach(DiagnosticLevel.allCases, id: \.rawValue) { Text($0.label).tag($0.label) } }
+                    Picker("类别", selection: $category) { Text("全部").tag("All"); ForEach(Array(Set(entries.compactMap { $0["category"] as? String })).sorted(), id: \.self) { Text($0).tag($0) } }
+                    Picker("严重程度", selection: $severity) { Text("全部").tag("All"); ForEach(DiagnosticLevel.allCases, id: \.rawValue) { Text($0.label).tag($0.label) } }
                     TextField("搜索消息", text: $search)
                     ForEach(Array(filtered.enumerated()), id: \.offset) { _, entry in
                         VStack(alignment: .leading) {
@@ -2402,8 +2402,8 @@ private struct DesktopLogsContent: View {
     var body: some View {
         List {
             Section("筛选") {
-                Picker("组件", selection: $component) { Text("All").tag("All"); ForEach(Array(Set(entries.compactMap { $0["category"] as? String })).sorted(), id: \.self) { Text($0).tag($0) } }
-                Picker("严重程度", selection: $severity) { Text("All").tag("All"); ForEach(["ERROR", "WARNING", "INFO", "DEBUG", "TRACE"], id: \.self) { Text($0).tag($0) } }
+                Picker("组件", selection: $component) { Text("全部").tag("All"); ForEach(Array(Set(entries.compactMap { $0["category"] as? String })).sorted(), id: \.self) { Text($0).tag($0) } }
+                Picker("严重程度", selection: $severity) { Text("全部").tag("All"); ForEach(["ERROR", "WARNING", "INFO", "DEBUG", "TRACE"], id: \.self) { Text($0).tag($0) } }
                 if loading { ProgressView("正在读取诊断日志尾部…") }
                 Text("应用输出已筛选并脱敏。日志尾部的时间戳是文件修改时间，而非逐行事件时间。").font(.caption).foregroundColor(.secondary)
             }
