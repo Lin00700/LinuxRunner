@@ -1,4 +1,7 @@
 #import <UIKit/UIKit.h>
+#if __has_include(<BackgroundTasks/BackgroundTasks.h>)
+#import <BackgroundTasks/BackgroundTasks.h>
+#endif
 #import "../TerminalViewController.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -234,7 +237,6 @@ void LRSetDatalessMaterialization(void);
 extern NSNotificationName const LRInstallProgressNotification;
 
 #if __has_include(<BackgroundTasks/BackgroundTasks.h>)
-#import <BackgroundTasks/BackgroundTasks.h>
 /// iOS 26 continued processing, resolved at run time so the app also compiles
 /// with an older SDK (Xcode 16 / iOS 18) where the types do not exist yet.
 /// Registers and submits one continued-processing task; returns NO when the
