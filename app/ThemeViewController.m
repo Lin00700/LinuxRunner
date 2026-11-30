@@ -232,7 +232,7 @@ enum {
     cell.accessoryView = nil;
     switch (indexPath.section) {
         case NameSection:
-            cell.textLabel.text = @"Name";
+            cell.textLabel.text = @"名称";
             if (self.isEditable) {
                 [cell.contentView addSubview:_nameTextField];
                 [NSLayoutConstraint activateConstraints:@[
@@ -248,7 +248,7 @@ enum {
             }
             break;
         case SinglePaletteSection:
-            cell.textLabel.text = @"Single Palette";
+            cell.textLabel.text = @"单色板";
             cell.detailTextLabel.hidden = YES;
             cell.accessoryView = _singlePaletteSwitch;
             break;
@@ -257,15 +257,15 @@ enum {
             UITextField *detailTextField;
             switch (indexPath.row) {
                 case ForegroundRow:
-                    cell.textLabel.text = @"Foreground Color";
+                    cell.textLabel.text = @"前景色";
                     detailTextField = _paletteTextFields[indexPath.section - PaletteSection].foregroundTextField;
                     break;
                 case BackgroundRow:
-                    cell.textLabel.text = @"Background Color";
+                    cell.textLabel.text = @"背景色";
                     detailTextField = _paletteTextFields[indexPath.section - PaletteSection].backgroundTextField;
                     break;
                 case CursorRow:
-                    cell.textLabel.text = @"Cursor Color";
+                    cell.textLabel.text = @"光标颜色";
                     detailTextField = _paletteTextFields[indexPath.section - PaletteSection].cursorTextField;
                     break;
                 default:
@@ -292,11 +292,11 @@ enum {
             cell.detailTextLabel.hidden = YES;
             switch (indexPath.row) {
                 case 0:
-                    cell.textLabel.text = @"Use Dark UI for Light Color Scheme";
+                    cell.textLabel.text = @"浅色配色使用深色界面";
                     cell.accessoryView = self->_lightOverrideSwitch;
                     break;
                 case 1:
-                    cell.textLabel.text = @"Use Light UI for Dark Color Scheme";
+                    cell.textLabel.text = @"深色配色使用浅色界面";
                     cell.accessoryView = self->_darkOverrideSwitch;
                     break;
                 default:

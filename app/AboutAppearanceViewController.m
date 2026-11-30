@@ -199,10 +199,10 @@ enum {
                     cell.textLabel.text = @"跟随系统";
                     break;
                 case 1:
-                    cell.textLabel.text = @"Light";
+                    cell.textLabel.text = @"浅色";
                     break;
                 case 2:
-                    cell.textLabel.text = @"Dark";
+                    cell.textLabel.text = @"深色";
                     break;
             }
             cell.accessoryType = indexPath.row == UserPreferences.shared.colorScheme ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;

@@ -166,7 +166,7 @@ enum {
             theme = self->_userThemes[indexPath.row];
             break;
         case ImportSection:
-            cell.textLabel.text = @"Import Theme";
+            cell.textLabel.text = @"导入主题";
             cell.editingAccessoryType = UITableViewCellAccessoryNone;
             return cell;
     }
